@@ -23,7 +23,7 @@ Para WhatsApp no Brasil, informe DDD e número; o país 55 é acrescentado autom
 
 Enquanto estiver testando neste computador, use o site `http://127.0.0.1:5180/` e o sistema `http://localhost:5173/`. Links com localhost ou 127.0.0.1 não funcionarão no telefone de outra pessoa: eles apontam para o próprio aparelho de quem abre. Portanto, não envie convites locais a clientes reais esperando que eles consigam acessar.
 
-Quando for publicar, vamos definir os endereços externos e o encaminhamento do Nginx. O domínio informado é `biomadeira.cooperagestao.com.br`, mas a separação definitiva entre site e sistema ainda deve ser aplicada à VPS. Não troque agora um endereço local pelo domínio supondo que ele já serve esta versão.
+O domínio oficial confirmado é `https://ferramad.com.br/`, já atendido pela VPS existente. A prévia usa `http://127.0.0.1:5180/`; os valores locais não devem substituir a configuração de produção. A atualização seguirá o [plano da Ferramad](../PLANO-PUBLICACAO-FERRAMAD.md), preservando o acesso atual ao sistema, o proxy HTTPS e os volumes.
 
 Marque o site como ativo e salve para usar os recursos conectados. Confira a prévia antes de salvar. Quando ativo, alterações salvas passam a valer para visitantes após recarregar o site; não existe uma etapa separada de aprovação/publicação.
 
@@ -57,17 +57,15 @@ Em **Configurações do Site → Armazenamento de imagens**, consulte o uso, atu
 
 A cota inclui imagens antigas e sem referência. Substituir ou retirar uma imagem não apaga seu arquivo automaticamente. Ainda não existe biblioteca para limpeza segura. A cota não protege o espaço ocupado por banco, backups, logs ou outros programas. Aumentá-la não aumenta o disco da VPS.
 
-## 6. O cliente solicita um orçamento
+## 6. O cliente consulta a equipe
 
-No site, o cliente pode selecionar materiais e quantidades. No formulário, informa nome, telefone, documento opcional, observações, data desejada e urgência. Pode adicionar até 50 tipos de peças, com material, medidas em milímetros, quantidade e lados com fita.
+Produtos, serviços, equipamentos e promoções abrem o WhatsApp oficial com o assunto e a origem. Não é necessário preencher dados pessoais em formulário comercial. O envio é confirmado pelo cliente no WhatsApp; o site não gera orçamento, protocolo ou pedido.
 
-Ao clicar em **Enviar solicitação de orçamento**, a API registra a solicitação e devolve um protocolo. Depois disso o cliente pode abrir o WhatsApp com a mensagem preparada. O registro do orçamento já aconteceu; o WhatsApp é uma conversa complementar.
+Em Textos e fotos do site, você pode ativar a lista de interesse local (até 20 itens) e os indicadores agregados de cliques. A lista serve apenas para consultar vários itens em uma mensagem. Confirme condições e disponibilidade no atendimento.
 
-Data desejada e urgência são pedidos do cliente, não uma promessa de entrega. Preços, disponibilidade, medidas e fita precisam ser conferidos pela equipe. Não há cálculo automático de aproveitamento de chapas nesta etapa.
+## 7. Consultar os registros comerciais históricos
 
-## 7. Atender e transformar em pedido
-
-Abra **Atendimento e clientes**. A fila mostra 20 resumos por página. Use **Anterior**, **Próxima** e o filtro de situação para encontrar solicitações antigas. **Abrir** carrega os detalhes.
+Esta área preserva apenas o fluxo dos orçamentos históricos; o site não recebe novos registros. Abra **Atendimento e clientes**. A listagem mostra 20 resumos por página. Use **Anterior**, **Próxima** e o filtro de situação para encontrar solicitações antigas. **Abrir** carrega os detalhes.
 
 Escolha responsável, preencha proposta, valor e nota interna, e clique em **Salvar atendimento**. As situações servem para organizar o trabalho:
 
@@ -107,7 +105,7 @@ A consulta individual em **Consultar pedido** continua disponível com número d
 
 ## 10. Recompra, recuperação e bloqueio de acesso
 
-No detalhe do pedido, **Revisar e solicitar novamente** leva ao formulário com peças/materiais do orçamento original, quando disponíveis. O cliente confere medidas, contato e disponibilidade e envia uma nova solicitação. É um novo orçamento, sujeito a novo preço e prazo; o pedido antigo não é alterado. Pedidos antigos sem orçamento vinculado exigem preencher/conferir os dados novamente.
+No detalhe do pedido, **Consultar novamente no WhatsApp** prepara uma conversa com a referência do pedido. A equipe confirma materiais, medidas e condições. Não cria orçamento nem altera o pedido anterior.
 
 Para recuperação, o administrador busca o cliente na seção **Acesso à Área do Cliente** e usa **Gerar convite**. Essa opção invalida a senha e as sessões anteriores: use quando o cliente precisar ativar ou redefinir o acesso. Entregue o link somente ao contato correto.
 
@@ -123,11 +121,11 @@ Esse registro é único por pedido: se um pedido voltar a uma etapa anterior e f
 
 ## 12. Ler os indicadores
 
-Os cartões mostram solicitações recebidas nos últimos 30 dias, quantas dessas foram convertidas em pedido e tempo médio até primeira atualização pela equipe. Não são faturamento ou lucro. Sem atendimento registrado, a média aparece sem dados. Reabra a tela para atualizar informações que chegaram de outra sessão.
+Na visão geral do site, a tabela de interesse comercial apresenta cliques no WhatsApp por origem e item. A medição precisa ser ativada no editor de conteúdo. Cliques não representam contatos confirmados ou vendas. Os cartões de orçamentos preservam os registros históricos e estão separados desses indicadores.
 
 ## 13. Rotina de conferência
 
-Antes de publicar: revisar identidade e textos, substituir exemplos, verificar contatos e links externos, testar um orçamento, conferir sua conversão e planos, testar ativação com um cadastro controlado e acompanhar os avisos de pedido pronto.
+Antes de publicar: revisar identidade e textos, substituir exemplos, verificar contatos e links externos, testar as mensagens contextuais no WhatsApp e os filtros do catálogo, testar ativação com um cadastro controlado e acompanhar os avisos de pedido pronto.
 
 Na VPS: servir o site pelo Nginx, usar HTTPS, manter banco e backend protegidos pelo encaminhamento correto, aplicar migrations após backup e conferir disco, memória, CPU e backups. O servidor local da porta 5180 não deve ser usado como servidor público de produção.
 

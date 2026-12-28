@@ -4,7 +4,7 @@ export function resumoOferta(item){
  const preco=item.preco!==null&&item.preco!==undefined&&item.preco!==''&&Number.isFinite(Number(item.preco))?` — preço anunciado: ${Number(item.preco).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}`:'';
  return `Tenho interesse na oferta: ${titulo}${preco}${preco&&item.condicaoPagamento?` (${String(item.condicaoPagamento).slice(0,100)})`:''}.`;
 }
-export function contatoOferta(item,numero){return linkOrcamentoWhatsApp(numero,`Olá! ${resumoOferta(item)}\nPode confirmar a disponibilidade e as condições?`)}
+export function contatoOferta(item,numero){return linkOrcamentoWhatsApp(numero,`Olá! ${resumoOferta(item)}\nPode confirmar a disponibilidade e as condições?${globalThis.location?'\nOrigem: '+location.origin+location.pathname+location.search:''}`)}
 export function incluirOferta(observacao,resumo,max=3000){
  resumo=String(resumo||'').trim().slice(0,250);const atual=String(observacao||'');
  if(!resumo||atual.split('\n').includes(resumo))return atual;
@@ -15,6 +15,6 @@ export function adicionarOfertaAoFormulario(form,resumo){
  if(novo===null)return false;field.value=novo;form.dispatchEvent(new Event('input',{bubbles:true}));return true;
 }
 
-export function contatoProduto(item,numero){return linkOrcamentoWhatsApp(numero,`Olá! ${resumoOferta(item).replace('Tenho interesse na oferta:', 'Tenho interesse neste produto:')}\nPode confirmar o valor, a disponibilidade e as condições?`)}
+export function contatoProduto(item,numero){return linkOrcamentoWhatsApp(numero,`Olá! ${resumoOferta(item).replace('Tenho interesse na oferta:', 'Tenho interesse neste produto:')}\nPode confirmar o valor, a disponibilidade e as condições?${globalThis.location?'\nOrigem: '+location.origin+location.pathname+location.search:''}`)}
 
 export function resumoProduto(item){return resumoOferta(item).replace('Tenho interesse na oferta:','Tenho interesse neste produto:')}

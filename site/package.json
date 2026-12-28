@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node --test",
+    "test:browser": "node browser-check.mjs",
+    "test:nginx": "node nginx-check.mjs"
   }
 }

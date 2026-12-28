@@ -9,7 +9,7 @@
 - No navegador/proxy, URLs incluem `/api`, que o Nginx atual remove. O servidor da prévia em 5180 encaminha somente `GET /api/public/configuracao` ao backend local em 3333.
 - O site usa configuração ao abrir; recarregue depois de salvar. Não exige outro build para alterar identidade/links.
 - Em loopback, API indisponível ou site desativado preserva a prévia ilustrativa com aviso. Fora de loopback, falha da configuração ou desativação oculta a página comercial.
-- Não há mudança de DNS, Nginx, Docker ou `.env` real. O domínio informado é `biomadeira.cooperagestao.com.br`; nenhum acesso remoto foi feito.
+- Não há mudança de DNS ou configuração de produção. O domínio oficial confirmado é `https://ferramad.com.br/`; a prévia usa endereço local. O [plano de atualização atual](../PLANO-PUBLICACAO-FERRAMAD.md) preserva a VPS e os acessos existentes.
 
 ## Banco e revisão
 

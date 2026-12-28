@@ -3,6 +3,7 @@ import { conteudoEfetivo } from './siteTextos.js';
 import {validarAjusteImagem,validarAjustesImagens} from './ajusteImagem.js';
 export const camposImagens = { software1LogoUrl: 'Logo do software 1', software2LogoUrl: 'Logo do software 2', imagemCatalogoUrl: 'Estoque e materiais', imagemServicosUrl: 'Central de Serviços', imagemSobreUrl: 'Fachada / sobre a empresa', imagemAtendimentoUrl: 'Equipe de atendimento' };
 export const camposConteudo = {
+  politicaPrivacidade: ['Texto de privacidade e canal para solicitações', 5000],
   nomePublicoSite: ['Nome público do site', 150],
   tituloProjetoSite:['Iniciar projeto — título',200],descricaoProjetoSite:['Iniciar projeto — apresentação',600],
   beneficio1: ["Benefício 1", 200],
@@ -75,6 +76,8 @@ export function imagemSite(value = '') {
 export function validarConteudo(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body) || !body.conteudo || typeof body.conteudo !== 'object' || Array.isArray(body.conteudo)) throw new Error('Conteúdo inválido.');
   const conteudo = {};
+  for(const key of ['listaInteresseAtiva','medirInteresse'])if(body.conteudo[key]!==undefined){if(typeof body.conteudo[key]!=='boolean')throw new Error('Opção comercial inválida.');conteudo[key]=body.conteudo[key];}
+
   if(body.conteudo.promocoesNoBanner!==undefined){
     if(typeof body.conteudo.promocoesNoBanner!=='boolean')throw new Error('Informe se as promoções aparecem no banner.');
     conteudo.promocoesNoBanner=body.conteudo.promocoesNoBanner;

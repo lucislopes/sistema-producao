@@ -1,6 +1,7 @@
 // Textos iniciais do tema, compartilhados pelo editor e pela API pública.
 export function textosPadrao(nome = 'Sua empresa') {
   return {
+    politicaPrivacidade: '',
     nomePublicoSite: '',
     tituloProjetoSite:'Seu projeto começa no Cortecloud.',descricaoProjetoSite:'Peça o link de acesso à nossa equipe, monte seu projeto e receba o orçamento após a conferência.',
     beneficio1: "Materiais para o seu projeto",
@@ -58,5 +59,5 @@ export function conteudoEfetivo(conteudo, nome) {
   const defaults = textosPadrao(nome);
   return {...Object.fromEntries(Object.entries(defaults).map(([key, value]) => [key,
     typeof conteudo?.[key] === 'string' && conteudo[key].trim() ? conteudo[key] : value
-  ])), promocoesNoBanner:conteudo?.promocoesNoBanner!==false, ...(Array.isArray(conteudo?.ordemSecoes)?{ordemSecoes:conteudo.ordemSecoes}:{}), ...(Array.isArray(conteudo?.secoesDesativadas)?{secoesDesativadas:conteudo.secoesDesativadas}:{})};
+  ])), listaInteresseAtiva:conteudo?.listaInteresseAtiva===true,medirInteresse:conteudo?.medirInteresse===true,promocoesNoBanner:conteudo?.promocoesNoBanner!==false, ...(Array.isArray(conteudo?.ordemSecoes)?{ordemSecoes:conteudo.ordemSecoes}:{}), ...(Array.isArray(conteudo?.secoesDesativadas)?{secoesDesativadas:conteudo.secoesDesativadas}:{})};
 }

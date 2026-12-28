@@ -10,3 +10,5 @@ backups
 backend/uploads
 site/tmp
 site/previa-*.png
+**/* - Copia.*
+frontend/previa-*.html

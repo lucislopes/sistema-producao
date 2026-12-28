@@ -243,6 +243,8 @@ footer>.social-links{margin-left:var(--site-gutter);margin-right:var(--site-gutt
 /* Consulta direta compartilhada por materiais e serviços. */
 .service-list .product-whatsapp{display:flex;align-items:center;justify-content:center;min-height:46px;padding:11px 12px;border-radius:11px;background:var(--primary);color:white;font-size:13px;font-weight:750;text-align:center}
 .service-list .product-whatsapp:hover{background:#126b3c}
+.service-list.service-photos article .text-link{border-bottom:0;min-height:44px;padding:8px 0;margin:8px 0 12px;text-underline-offset:4px}
+.service-list.service-photos article .text-link:hover{text-decoration:underline}
 .service-list .product-actions{padding-top:16px}
 
 /* A marca com contato precisa de largura e do arquivo completo, sem recorte. */
@@ -283,3 +285,16 @@ footer>.social-links{margin-left:var(--site-gutter);margin-right:var(--site-gutt
  .carousel-slide{min-height:var(--site-banner-mobile,470px)}
  .site-fotos-personalizadas .section-photo img,.site-fotos-personalizadas .about-mark.has-photo img{height:var(--site-fotos-mobile,240px)}
 }
+
+/* Vitrine comercial: leitura, detalhes clicáveis e atendimento direto. */
+.product>a{display:block;min-width:0;color:inherit}.product h3 a,.marketing-card h3 a{color:inherit;text-decoration:none}.product h3 a:hover,.marketing-card h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+.product-actions,.offer-actions,#cortecloud-contact{display:flex;flex-direction:column;align-items:stretch;gap:12px}.product-actions a,.offer-actions a{white-space:normal;text-align:center}
+.interest-add,.interest-list button{border:1px solid var(--primary);background:transparent;color:var(--primary);border-radius:10px;padding:12px;font:inherit;cursor:pointer}.interest-list{margin:32px auto;background:#f4f7f4;border:1px solid #dbe5de;border-radius:20px;padding:24px}.interest-list summary{font-weight:700;cursor:pointer}.interest-list ul{padding:0;list-style:none}.interest-list li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #dbe5de}.interest-list li span{overflow-wrap:anywhere}
+.product-specs{display:grid;grid-template-columns:minmax(100px,1fr) 3fr;gap:12px;padding:24px;background:#f4f7f4;border-radius:16px}.product-specs dt{font-weight:700}.product-specs dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.page-description{white-space:pre-wrap;max-width:75ch;line-height:1.8}.page-photo{max-height:520px;object-fit:contain}.page-content>div>h2{margin-top:40px}
+.privacy-note{max-width:1100px;margin:24px auto 0;padding:16px;border-top:1px solid #ffffff40;font-size:.9rem;line-height:1.6}.privacy-note summary{cursor:pointer}.privacy-note p{max-width:85ch}.configured-text{overflow-wrap:anywhere}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d88400;outline-offset:4px}a[aria-disabled=true]{opacity:.7;cursor:default}
+.hero-actions{flex-wrap:wrap}.catalog-search input,.equipment-search input{min-width:0}.product,.marketing-card{transition:box-shadow .2s ease}.product:hover,.marketing-card:hover{box-shadow:0 12px 32px #123c201a}
+@media(max-width:600px){.product-specs{grid-template-columns:1fr}.product-specs dd{margin-bottom:12px}.interest-list{margin:20px 16px;padding:20px}.interest-list li{align-items:flex-start;flex-direction:column}.page-content .button{max-width:100%;white-space:normal}.product-actions a,.offer-actions a{padding:12px}.privacy-note{margin:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+.catalog-page-filters{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0}.catalog-page-filters label{display:grid;gap:8px;flex:1;min-width:150px;font-weight:600}.catalog-page-filters input,.catalog-page-filters select{font:inherit;border:1px solid #bdcbbf;background:white;border-radius:10px;padding:12px;min-width:0;width:100%}

@@ -1,11 +1,13 @@
+import {aplicarSEO} from './seo.js';
 import {imagemCatalogo} from './imagensCatalogo.js';
 import {resolverConteudo,aplicarAjusteImagem,aplicarTamanhosSite} from './config.js';
 import {aplicarOrdemSecoes,aplicarVisibilidadeSecoes} from './config.js';
-import {contatoProduto,adicionarOfertaAoFormulario} from './ofertas.js';
+import {botaoWhatsApp,direcionarChamadas,iniciarComercial,paginaItem} from './comercial.js';
+import {botaoInteresse,iniciarInteresses} from './interesses.js';
 import {mostrarRedes} from './redes.js';
 import {montarCarrossel,carregarMarketing} from './marketing.js';
 import { company, products as produtosDemonstracao, configurationUrl } from './config.js';
-import { linkOrcamentoWhatsApp } from './whatsapp.js';
+
 import { iniciarAreaCliente } from './cliente.js';
 let products = produtosDemonstracao;
 let liveSettings = null;
@@ -194,12 +196,12 @@ async function carregarIdentidade() {
     const heading=document.createElement('h3');heading.textContent='Como chegar';
     const hint=document.createElement('p');hint.textContent='Veja nossa localização e planeje sua visita ou retirada.';
     const frame=document.createElement('iframe');frame.title=`Mapa: ${mapAddress.replace(/\s+/g,' ')}`;
-    frame.src=`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
+    frame.hidden=true;const carregarMapa=document.createElement('button');carregarMapa.type='button';carregarMapa.className='button';carregarMapa.textContent='Carregar mapa do Google (serviço externo)';carregarMapa.onclick=()=>{frame.src=`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;frame.hidden=false;carregarMapa.remove()};
     frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.allowFullscreen=true;
     const route=document.createElement('a');route.className='button';route.textContent='Traçar rota';
     route.href=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`;
     route.target='_blank';route.rel='noopener noreferrer';
-    map.append(heading,hint,frame,route);document.querySelector('#contato').append(map);
+    map.append(heading,hint,carregarMapa,frame,route);document.querySelector('#contato').append(map);
   }
   document.querySelector('#contato').hidden=!contact.childElementCount;
   if (content.tituloHome || content.destaqueHome) {
@@ -215,6 +217,7 @@ async function carregarIdentidade() {
   if (content.seoDescricao) { document.querySelector('[name="description"]').content = content.seoDescricao; document.querySelector('[property="og:description"]').content = content.seoDescricao; }
 }
 await carregarIdentidade();
+if(liveSettings)aplicarSEO(liveSettings,{descricao:liveSettings.conteudo?.seoDescricao||document.querySelector('[name=description]').content,imagem:liveSettings.imagemHomeUrl});
 async function carregarCatalogo() {
   if (!liveSettings) return;
   const toolbar = document.querySelector('.filters'); toolbar.replaceChildren();
@@ -226,13 +229,13 @@ async function carregarCatalogo() {
   const [items,categories,banners] = results;
   if(categories.status==='fulfilled')liveCategories=categories.value;
   const catalogReady = items.status === 'fulfilled' && categories.status === 'fulfilled';
-  products = catalogReady ? items.value.map(item=>({type:item.tipoVenda||'MATERIAL',price:item.preco==null?null:Number(item.preco),oldPrice:item.precoAnterior==null?null:Number(item.precoAnterior),brand:item.marca,condition:item.condicao,id:item.id,name:item.nome,category:item.categoriaId || '',finish:item.descricaoCurta,description:item.descricao,image:imagemCatalogo(item),ajusteImagem:item.ajusteImagem,illustrative:imagemCatalogo(item)!==item.imagemPrincipalUrl,tag:item.destaque?'DESTAQUE':'',thickness:item.especificacao})) : [];
+  products = catalogReady ? items.value.map(item=>({type:item.tipoVenda||'MATERIAL',price:item.preco==null?null:Number(item.preco),oldPrice:item.precoAnterior==null?null:Number(item.precoAnterior),brand:item.marca,condition:item.condicao,id:item.id,slug:item.slug,name:item.nome,category:item.categoriaId || '',finish:item.descricaoCurta,description:item.descricao,image:imagemCatalogo(item),ajusteImagem:item.ajusteImagem,illustrative:imagemCatalogo(item)!==item.imagemPrincipalUrl,tag:item.destaque?'DESTAQUE':'',thickness:item.especificacao})) : [];
   const all = document.createElement('button'); all.type='button'; all.dataset.filter='todos'; all.className='active'; all.textContent='Todos os materiais'; all.setAttribute('aria-pressed','true'); toolbar.append(all);
   if(categories.status === 'fulfilled') for(const category of categories.value) {
     const button=document.createElement('button');button.type='button';button.dataset.filter=category.id;button.textContent=category.nome;button.setAttribute('aria-pressed','false');toolbar.append(button);
   }
   document.querySelector('.catalog-note').textContent = catalogReady ? 'Consulte disponibilidade, padrões e condições no atendimento.' : 'Não foi possível carregar o catálogo. Recarregue a página ou fale com a equipe.';
-  if(banners.status==='fulfilled') montarCarrossel(banners.value);
+  if(banners.status==='fulfilled') montarCarrossel(banners.value,liveSettings);
 }
 await carregarCatalogo();
 await carregarMarketing(liveSettings||company, livePages);
@@ -256,11 +259,11 @@ document.querySelector('.hero').id='solucoes';
 const faixaBeneficios=document.querySelector('.value-strip');if(faixaBeneficios)faixaBeneficios.id='beneficios';
 const destaques=document.querySelector('.home-carousel');if(destaques)destaques.id='banners';
 const marcas=document.querySelector('.marketing-section:not(#promocoes)');if(marcas)marcas.id='marcas';
-// Abertura comercial: serviços, materiais, ferramentas do projeto e contato Cortecloud.
-const ordemAbertura=[document.querySelector('.home-carousel')?'banners':'solucoes','servicos','catalogo','softwares','orcamento','consultar-pedido','area-cliente'];
+// A ordem publicada pelo painel tem prioridade sobre o tema.
+const ordemAbertura=[];
 aplicarOrdemSecoes(document.querySelector('main'),[...ordemAbertura,...(liveSettings?.conteudo?.ordemSecoes||[])]);
-// Marcas ficam temporariamente ocultas; o conteúdo cadastrado é preservado.
-aplicarVisibilidadeSecoes(document.querySelector('main'),[...(liveSettings?.conteudo?.secoesDesativadas||[]),'marcas'],document.querySelectorAll('a[href]'));
+// A visibilidade é controlada pelo painel; nenhum cadastro é ocultado à força.
+aplicarVisibilidadeSecoes(document.querySelector('main'),(liveSettings?.conteudo?.secoesDesativadas||[]),document.querySelectorAll('a[href]'));
 const acessosCliente=document.createElement('div');
 acessosCliente.className='customer-access';
 const acompanhamento=document.querySelector('#consultar-pedido');
@@ -271,7 +274,7 @@ document.body.classList.remove('identity-loading');
 document.documentElement.style.setProperty('--primary', company.colors.primary);
 document.documentElement.style.setProperty('--accent', company.colors.accent);
 document.querySelector('#year').textContent = new Date().getFullYear();
-const selected = new Map();
+
 let toastTimer;
 const toast = message => {
   const element = document.querySelector('#toast');
@@ -303,13 +306,8 @@ function renderProducts(filter = materialFilter, equipment = false) {
     const details = document.createElement('div'); details.className = 'product-details';
     const title = document.createElement('div'); title.className = 'product-title';
     const heading = document.createElement('h3'); heading.textContent = product.name;
-    const button = document.createElement('button'); button.className = 'add-product'; button.textContent = 'Adicionar ao orçamento +'; button.type = 'button';
-    button.setAttribute('aria-label', `Adicionar ${product.name} ao orçamento`);
-    button.addEventListener('click', () => {
-      if((selected.get(product.id)||0)>=9999){toast('Limite de 9999 unidades por material.');return}selected.set(product.id, (selected.get(product.id) || 0) + 1); renderSelected(); form.dispatchEvent(new Event('input'));
-      document.querySelector('#quote-result').hidden = true;
-      button.textContent='✓ Incluído · adicionar mais';article.classList.add('product-selected');toast(`${product.name} adicionado à solicitação`);location.hash='orcamento';form.elements.nome.focus({preventScroll:true});form.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-    });
+    const detailLink=document.createElement('a');detailLink.href=paginaItem(product);detailLink.textContent=product.name;heading.replaceChildren(detailLink);
+    const photoLink=document.createElement('a');photoLink.href=detailLink.href;photoLink.setAttribute('aria-label','Ver detalhes de '+product.name);photoLink.append(swatch);
     title.append(heading);
     const description = document.createElement('p'); description.textContent = product.finish;
     const thickness = document.createElement('small'); thickness.textContent = product.thickness;
@@ -318,13 +316,13 @@ function renderProducts(filter = materialFilter, equipment = false) {
     if(product.price!=null&&product.oldPrice!=null&&product.oldPrice>product.price){const old=document.createElement('del');old.textContent=product.oldPrice.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});price.append(old);}
     const amount=document.createElement('strong');amount.textContent=product.price==null?'Preço sob consulta':product.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});price.append(amount);if(product.price==null){price.classList.add('on-request');const note=document.createElement('small');note.textContent='Fale com a equipe para confirmar o valor.';price.append(note);}
     if(product.brand||product.condition){const specs=document.createElement('p');specs.className='product-brand';specs.textContent=[product.brand,product.condition].filter(Boolean).join(' · ');details.append(specs);}
-    details.append(price);article.append(swatch, details); container.append(article);
+    details.append(price);article.append(photoLink, details); container.append(article);
     if(product.description) {
       const disclosure=document.createElement('details');disclosure.className='product-description';
       const summary=document.createElement('summary');summary.textContent='Mais informações';
       const text=document.createElement('p');text.textContent=product.description;text.className='configured-text';disclosure.append(summary,text);details.append(disclosure);
     }
-    const actions=document.createElement('div');actions.className='product-actions';const zap=contatoProduto({titulo:product.name,preco:product.price},company.whatsapp);if(zap){const link=document.createElement('a');link.href=zap;link.target='_blank';link.rel='noopener noreferrer';link.className='product-whatsapp';link.textContent='Consultar no WhatsApp ↗';link.setAttribute('aria-label','Consultar '+product.name+' no WhatsApp');actions.append(link)}if(equipment)actions.append(button);details.append(actions);if(equipment&&selected.has(product.id)){button.textContent='✓ Incluído · adicionar mais';article.classList.add('product-selected')}
+    const actions=document.createElement('div');actions.className='product-actions';actions.append(botaoWhatsApp(liveSettings||company,{tipo:'PRODUTO',id:product.id,nome:product.name,origem:equipment?'equipamentos':'catalogo'}),botaoInteresse({id:product.id,nome:product.name,tipo:'PRODUTO'},liveSettings||company));details.append(actions);
   }
   if(equipment&&!visible.length&&!query&&equipmentFilter==='TODOS'){
     for(const [name,description,symbol] of [['Máquinas para produção','Consulte equipamentos e especificações para sua operação.','⚙'],['Ferramentas profissionais','Converse sobre as ferramentas para sua rotina de trabalho.','⌁'],['Acessórios e consumíveis','Encontre orientação para escolher os itens do seu projeto.','✧']]){
@@ -333,25 +331,7 @@ function renderProducts(filter = materialFilter, equipment = false) {
   }
   if(!visible.length){const empty=document.createElement('p');empty.className='empty-catalog';empty.textContent=equipment?'Catálogo de equipamentos em preparação. Consulte máquinas, ferramentas e condições com nossa equipe. ':'Quer encontrar o material certo? ';const link=document.createElement('a');link.className='text-link';link.href='#orcamento';link.textContent='Conte seu projeto e consulte a equipe.';empty.append(link);container.append(empty);}
   if(!equipment)document.querySelector('#product-count').textContent = `${visible.length} opções`;
-}
-function renderSelected() {
-  const container = document.querySelector('#selected-items'); container.replaceChildren();
-  const count = document.querySelector('.cart-count'); count.hidden = selected.size === 0; count.textContent = selected.size;
-  if (!selected.size) {
-    const empty = document.createElement('p'); empty.className = 'empty-selection';
-    empty.textContent = 'Escolha materiais no catálogo ou descreva seu projeto abaixo.'; container.append(empty); return;
-  }
-  for (const [id, quantity] of selected) {
-    const product = products.find(product => product.id === id);
-    const row = document.createElement('div'); row.className = 'selected-item';
-    const name = document.createElement('span'); name.textContent = product.name;
-    const input = document.createElement('input'); input.type = 'number'; input.min = '1'; input.max = '9999'; input.step = '1'; input.value = quantity;
-    input.setAttribute('aria-label', `Quantidade de ${product.name}`);
-    input.addEventListener('change', () => { const value = Math.max(1, Math.min(9999, Math.floor(Number(input.value) || 1))); selected.set(id, value); input.value = value; form.dispatchEvent(new Event('input')); });
-    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove-item'; remove.textContent = '×'; remove.setAttribute('aria-label', `Remover ${product.name}`);
-    remove.addEventListener('click', () => { selected.delete(id); renderSelected();document.querySelectorAll('.product').forEach(card=>{if(card.dataset.productId===id){card.classList.remove('product-selected');const addButton=card.querySelector('.add-product');if(addButton)addButton.textContent='Adicionar ao orçamento +'}}); form.dispatchEvent(new Event('input')); });
-    row.append(name, input, remove); container.append(row);
-  }
+  direcionarChamadas(liveSettings||company,container);
 }
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
   document.querySelectorAll('[data-filter]').forEach(other => { const active = other === button; other.classList.toggle('active', active); other.setAttribute('aria-pressed', String(active)); });
@@ -360,159 +340,22 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
 const menu = document.querySelector('#menu-toggle');
 menu.addEventListener('click', () => { const open = document.querySelector('#navigation').classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu'); });
 document.querySelectorAll('#navigation a').forEach(link => link.addEventListener('click', () => { document.querySelector('#navigation').classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Abrir menu'); }));
-const form = document.querySelector('#quote-form');
-const selectedServices=new Set();
-const needLabels={acesso:'Quero receber meu link de acesso ao Cortecloud',projeto:'Meu projeto está pronto para conferência e orçamento',materiais:'Quero consultar uma oferta ou material',orientacao:'Preciso de orientação para montar meu projeto'};
-function atualizarFluxoOrcamento(){
- const need=form.elements.necessidade.value;
- document.querySelector('#project-options').hidden=need!=='projeto'&&!projectFiles.files.length&&!form.elements.linkProjeto.value;
- document.querySelector('#material-options').hidden=need!=='materiais'&&!selected.size&&!selectedServices.size;
- document.querySelector('#manual-cuts').hidden=true;
- document.querySelector('#selected-services').textContent=selectedServices.size?'Serviços: '+[...selectedServices].join(' · '):'';
- const dated=form.elements.urgencia.value==='Tenho uma data definida';
- document.querySelector('#desired-date').hidden=!dated;form.elements.dataDesejada.disabled=!dated;
- form.elements.observacao.placeholder=['orientacao','acesso'].includes(need)?'Se quiser, conte o que você pretende montar.':need==='projeto'?'Se quiser, acrescente observações sobre o arquivo, acabamento ou montagem.':'Ex.: peças para um armário, MDF branco de 18 mm, com acabamento de bordas.';
-}
-for(const article of document.querySelectorAll('.service-list article')){
+for(const [indice,article] of [...document.querySelectorAll('.service-list article')].entries()){
  if(article.hidden)continue;
- const title=article.querySelector('h3').textContent;
- const content=article.querySelector('div');
- const note=document.createElement('p');note.className='service-quote-note';note.textContent='Valor conforme medidas, material e acabamento.';
- content.append(note);
- const zap=linkOrcamentoWhatsApp(company.whatsapp,`Olá! Tenho interesse no serviço: ${title}. Pode confirmar o valor e as condições?`);
- if(zap){
-  const actions=document.createElement('div');actions.className='product-actions';
-  const link=document.createElement('a');link.href=zap;link.target='_blank';link.rel='noopener noreferrer';link.className='product-whatsapp';link.textContent='Consultar no WhatsApp ↗';link.setAttribute('aria-label','Consultar '+title+' no WhatsApp');
-  actions.append(link);content.append(actions);
- }
+ const nome=article.querySelector('h3')?.textContent;
+ if(nome)article.querySelector('div')?.append(botaoWhatsApp(liveSettings||company,{tipo:'SERVICO',id:article.dataset.serviceId||`servico${indice+1}`,nome,origem:'servicos'}));
 }
-const projectFiles=document.querySelector('#project-files');
-const attachmentResult=document.querySelector('#attachment-result');
-const retryAttachments=document.querySelector('#retry-attachments');
-let pendingFiles=[],uploadReceipt=null,uploadBusy=false,confirmed=false;
-projectFiles.addEventListener('change',()=>{
- const files=[...projectFiles.files];
- const invalid=files.length>3 || files.some(f=>f.size>5*1024*1024||!['application/pdf','image/jpeg','image/png'].includes(f.type));
- if(invalid){projectFiles.value='';document.querySelector('#attachment-selection').textContent='Escolha até 3 arquivos PDF, JPG ou PNG de no máximo 5 MB cada.';return;}
- document.querySelector('#attachment-selection').textContent=files.map(f=>`${f.name} (${Math.ceil(f.size/1024)} KB)`).join(' · ');
+iniciarAreaCliente(data=>{
+ const a=botaoWhatsApp(liveSettings||company,{tipo:'PAGINA',nome:`Consultar novamente o pedido ${data.numero}`,origem:'area-cliente'},'Conversar sobre este pedido no WhatsApp ↗');
+ const box=document.querySelector('#client-message');box.replaceChildren(a);a.focus();
 });
-async function uploadPending(){
- if(uploadBusy||!uploadReceipt)return;
- uploadBusy=true;retryAttachments.disabled=true;
- const failed=[];
- for(const file of pendingFiles){
-  const line=document.createElement('p');line.textContent=`Enviando ${file.name}…`;attachmentResult.append(line);
-  try{
-   const response=await fetch(`/api/atendimento-site/orcamentos/${encodeURIComponent(uploadReceipt.id)}/anexos`,{method:'POST',headers:{'Content-Type':file.type,'X-Upload-Token':uploadReceipt.tokenAnexos,'X-File-Name':encodeURIComponent(file.name.slice(0,150))},body:file,signal:AbortSignal.timeout(60000)});
-   const result=await response.json();if(!response.ok)throw new Error(result.error||'Falha no envio.');
-   line.textContent=`${file.name}: enviado. Exclusão automática em ${new Date(result.expiraEm).toLocaleDateString('pt-BR')}.`;
-  }catch(error){failed.push(file);line.textContent=`${file.name}: não enviado — ${error.message}. O orçamento já está registrado.`;}
- }
- pendingFiles=failed;document.querySelector('#discard-attachments').hidden=!failed.length;retryAttachments.hidden=!failed.length;retryAttachments.disabled=false;uploadBusy=false;
- if(!failed.length){projectFiles.value='';document.querySelector('#attachment-selection').textContent='';uploadReceipt=null;}
-}
-retryAttachments.addEventListener('click',()=>uploadPending());
-document.querySelector('#discard-attachments').addEventListener('click',()=>{if(uploadBusy)return;pendingFiles=[];uploadReceipt=null;projectFiles.value='';retryAttachments.hidden=true;document.querySelector('#discard-attachments').hidden=true;document.querySelector('#attachment-selection').textContent='';toast('O orçamento permanece registrado. Os anexos pendentes não foram enviados.');});
-document.querySelector('#confirm-quote').addEventListener('click',()=>{confirmed=true;form.requestSubmit();});
-document.querySelector('#edit-quote').addEventListener('click',()=>{document.querySelector('#review-quote').hidden=false;confirmed=false;document.querySelector('#quote-review').hidden=true;form.elements.nome.focus();});
-let cutNumber=0;
-const cutItems=document.querySelector('#cut-items');
-function adicionarPeca(values=null){
-  if(cutItems.children.length>=50){toast('Limite de 50 peças por solicitação.');return;}
-  const id=++cutNumber;
-  const row=document.createElement('fieldset');row.className='cut-piece';
-  const legend=document.createElement('legend');legend.textContent=`Peça ${id}`;row.append(legend);
-  function input(key,label,type,max) {const wrapper=document.createElement('label');wrapper.textContent=label;const field=document.createElement('input');field.dataset.cut=key;field.type=type;field.required=true;field.setAttribute('aria-label',`${label} — peça ${id}`);if(type==='number'){field.min='1';field.max=String(max);field.step='1';}else field.maxLength=max;wrapper.append(field);row.append(wrapper);return field;}
-  input('nome','Identificação da peça','text',100);
-  const material=document.createElement('label');material.textContent='Material';const select=document.createElement('select');select.dataset.cut='material';select.setAttribute('aria-label',`Material — peça ${id}`);
-  for(const name of ['A definir com a equipe',...products.map(p=>p.name)]){const option=document.createElement('option');option.value=name;option.textContent=name;select.append(option);}material.append(select);row.append(material);
-  input('comprimento','Comprimento (mm)','number',10000);input('largura','Largura (mm)','number',10000);input('quantidade','Quantidade','number',9999).value='1';
-  const edges=document.createElement('div');edges.className='cut-edges';const caption=document.createElement('strong');caption.textContent='Fita de borda';edges.append(caption);
-  for(const value of ['Comprimento 1','Comprimento 2','Largura 1','Largura 2']){const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.dataset.edge=value;label.append(check,document.createTextNode(value));edges.append(label);}row.append(edges);
-  const remove=document.createElement('button');remove.type='button';remove.className='text-link';remove.textContent='Remover peça';remove.setAttribute('aria-label',`Remover peça ${id}`);remove.addEventListener('click',()=>{row.remove();form.elements.observacao.required=false;form.dispatchEvent(new Event('input'));document.querySelector('#quote-result').hidden=!(pendingFiles.length||uploadBusy);});row.append(remove);cutItems.append(row);document.querySelector('#manual-cuts').open=true;form.dispatchEvent(new Event('input'));form.elements.observacao.required=false;document.querySelector('#quote-result').hidden=true;
-  if(values){if(values.material && ![...select.options].some(o=>o.value===values.material)){const old=document.createElement('option');old.value=values.material;old.textContent=`${values.material} (confirmar disponibilidade)`;select.append(old);}for(const field of row.querySelectorAll('[data-cut]')){const key=field.dataset.cut;field.value=key==='nome'?values.nome:values[key];}for(const check of row.querySelectorAll('[data-edge]'))check.checked=values.bordas.includes(check.dataset.edge);}
-}
-document.querySelector('#add-cut').addEventListener('click',()=>adicionarPeca());
-
-function dataLocalHoje() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-}
-form.elements.dataDesejada.min = dataLocalHoje();
-const whatsappDisponivel = Boolean(linkOrcamentoWhatsApp(company.whatsapp, ''));
-form.querySelector('[type="submit"]').textContent = liveSettings ? 'Revisar solicitação' : 'Revisar solicitação para copiar';
-form.querySelector('#quote-help').textContent = liveSettings ? 'Sua solicitação será registrada para atendimento. Depois, você poderá conversar com a equipe pelo WhatsApp.' : 'Prévia ilustrativa: ative a configuração do site para receber solicitações.';
-let recompraId=null, chaveSolicitacao=crypto.randomUUID();
-const portal=iniciarAreaCliente(data=>{selectedServices.clear();document.querySelectorAll('.service-select').forEach(b=>{b.textContent='Incluir na solicitação +';b.setAttribute('aria-pressed','false');b.closest('article')?.classList.remove('service-selected');});confirmed=false;document.querySelector('#quote-review').hidden=true;recompraId=data.pedidoId;chaveSolicitacao=crypto.randomUUID();form.reset();cutItems.replaceChildren();selected.clear();for(const item of data.materiais){const p=products.find(p=>p.name===item.nome);if(p)selected.set(p.id,item.quantidade);}renderSelected();for(const p of data.pecas)adicionarPeca(p);form.elements.observacao.required=false;form.elements.necessidade.value=data.pecas.length?'projeto':'materiais';atualizarFluxoOrcamento();form.elements.observacao.value=`Recompra do pedido ${data.numero}. Confirmar materiais, medidas e valores.`;form.elements.nome.value=data.nome;const extras=data.materiais.filter(item=>!products.some(p=>p.name===item.nome));if(extras.length)form.elements.observacao.value+='\nMateriais do pedido anterior a confirmar: '+extras.map(p=>`${p.nome} (${p.quantidade})`).join(', ');document.querySelector('#quote-help').textContent='Revise as peças e complete seu telefone antes de solicitar novamente. Será criado um novo orçamento.';document.querySelector('#orcamento').scrollIntoView({behavior:'smooth'});});
-form.addEventListener('input', () => {document.querySelector('#review-quote').hidden=false;atualizarFluxoOrcamento();confirmed=false;document.querySelector('#quote-review').hidden=true;document.querySelector('#quote-result').hidden=!(pendingFiles.length||uploadBusy);});
-form.addEventListener('change',()=>form.dispatchEvent(new Event('input')));
-form.addEventListener('invalid',event=>{event.target.closest('details')?.setAttribute('open','');},true);
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  if(uploadBusy||pendingFiles.length){toast('Conclua os anexos pendentes antes de enviar uma nova solicitação.');return;}
-  const data = new FormData(form);
-  const need=needLabels[data.get('necessidade')]||needLabels.orientacao;
-  const observation=String(data.get('observacao')||'').trim();
-  const dataDesejada = String(data.get('dataDesejada') || '');
-  if (dataDesejada && dataDesejada < dataLocalHoje()) { toast('Escolha uma data a partir de hoje.'); form.elements.dataDesejada.focus(); return; }
-  const phone = String(data.get('telefone')).replace(/\D/g, '');
-  if (phone.length < 10 || phone.length > 13) { toast('Informe um telefone com DDD.'); form.elements.telefone.focus(); return; }
-  const lines = [`Atendimento do projeto — ${company.name}`, '', `Nome: ${String(data.get('nome')).trim()}`, `Telefone: ${String(data.get('telefone')).trim()}`];
-  lines.push(`O que preciso: ${need}`);
-  if (data.get('email')) lines.push(`E-mail: ${data.get('email')}`);
-  if (dataDesejada) { const [ano,mes,dia] = dataDesejada.split('-'); lines.push(`Data desejada para entrega ou retirada: ${dia}/${mes}/${ano}`); }
-  if (data.get('urgencia') && data.get('urgencia') !== 'Sem urgência') lines.push(`Urgência: ${data.get('urgencia')}`);
-  if (dataDesejada || (data.get('urgencia') && data.get('urgencia') !== 'Sem urgência')) lines.push('Prazo sujeito à confirmação da equipe conforme os materiais e serviços solicitados.');
-  if(selectedServices.size)lines.push('', 'Serviços solicitados:', ...[...selectedServices].map(name=>`• ${name}`));
-  if(data.get('linkProjeto'))lines.push('',`Link do projeto: ${data.get('linkProjeto')}`);
-  if (selected.size) { lines.push('', 'Materiais / serviços:'); for (const [id, quantity] of selected) lines.push(`• ${products.find(product => product.id === id).name} — quantidade solicitada: ${quantity}`); }
-  if(cutItems.children.length){lines.push('','Lista de corte (medidas em mm):');for(const row of cutItems.children){const get=key=>row.querySelector(`[data-cut="${key}"]`).value;const edges=[...row.querySelectorAll('[data-edge]:checked')].map(el=>el.dataset.edge);lines.push(`• ${get('nome')} | ${get('material')} | ${get('comprimento')} x ${get('largura')} mm | ${get('quantidade')} peça(s) | Bordas: ${edges.join(', ') || 'sem fita solicitada'}`);}lines.push('Confirmar sentido do padrão, espessura e identificação das bordas com a equipe.');}
-  if(observation)lines.push('', 'Detalhes do projeto:', observation);
-  lines.push('', 'A empresa envia o acesso ao Cortecloud. O orçamento será preparado após a montagem e conferência do projeto.');
-  if(!confirmed){
-    const summary=document.querySelector('#quote-review-text');summary.replaceChildren();
-    const section=(title,text)=>{const block=document.createElement('div');const heading=document.createElement('h4');heading.textContent=title;const paragraph=document.createElement('p');paragraph.textContent=text;block.append(heading,paragraph);summary.append(block);};
-    section('Contato',`${String(data.get('nome')).trim()}\n${data.get('telefone')}${data.get('email')?'\n'+data.get('email'):''}${data.get('documento')?'\nCPF/CNPJ: '+data.get('documento'):''}`);
-    section('Solicitação',need+(observation?'\n'+observation:''));
-    const items=[...[...selected].map(([id,q])=>`${products.find(p=>p.id===id).name} — ${q}`),...[...selectedServices]];
-    if(items.length)section('Materiais e serviços',items.join('\n'));
-    if(cutItems.children.length)section('Lista de corte',`${cutItems.children.length} tipo(s) de peça\n`+lines.slice(lines.indexOf('Lista de corte (medidas em mm):')+1).filter(line=>line.startsWith('•')).join('\n'));
-    if(dataDesejada)section('Prazo desejado',dataDesejada.split('-').reverse().join('/'));
-    const files=[...projectFiles.files];if(files.length||data.get('linkProjeto'))section('Projeto',[...files.map(f=>`${f.name} (${Math.ceil(f.size/1024)} KB)`),data.get('linkProjeto')||'',files.length?'Arquivos excluídos após 30 dias.':''].filter(Boolean).join('\n'));
-    document.querySelector('#review-quote').hidden=true;document.querySelector('#quote-review').hidden=false;document.querySelector('#quote-review').scrollIntoView({block:'center',behavior:'smooth'});return;
-  }
-  confirmed=false;document.querySelector('#quote-review').hidden=true;
-  let protocolo=null;
-  if(liveSettings){
-    const button=form.querySelector('[type="submit"]');button.disabled=true;button.textContent='Registrando solicitação...';
-    const payload={chave:chaveSolicitacao,nome:String(data.get('nome')).trim(),telefone:String(data.get('telefone')),email:String(data.get('email')||''),documento:String(data.get('documento')||''),dataDesejada,urgencia:String(data.get('urgencia')||''),observacao:`O que preciso: ${need}${observation?'\n'+observation:''}`,linkProjeto:String(data.get('linkProjeto')||''),materiais:[...selected].map(([id,quantidade])=>({nome:products.find(p=>p.id===id).name,quantidade})).concat([...selectedServices].map(nome=>({nome:`Serviço: ${nome}`,quantidade:1}))),pecas:[...cutItems.children].map(row=>{const get=key=>row.querySelector(`[data-cut="${key}"]`).value;return {nome:get('nome'),material:get('material'),comprimento:Number(get('comprimento')),largura:Number(get('largura')),quantidade:Number(get('quantidade')),bordas:[...row.querySelectorAll('[data-edge]:checked')].map(el=>el.dataset.edge)};})};
-    try{let result;if(recompraId){result=await portal.request(`/cliente/pedidos/${encodeURIComponent(recompraId)}/recomprar`,payload);}else{const response=await fetch('/api/atendimento-site/orcamentos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});result=await response.json();if(!response.ok)throw new Error(result.error||'Não foi possível registrar.');}protocolo=result.protocolo;uploadReceipt=result;pendingFiles=[...projectFiles.files];attachmentResult.replaceChildren();chaveSolicitacao=crypto.randomUUID();recompraId=null;}
-    catch(error){toast(error.message==='Failed to fetch'?'Não foi possível conectar. Sua solicitação não foi confirmada; tente novamente.':error.message);return;}
-    finally{button.disabled=false;button.textContent='Revisar solicitação';}
-    lines.unshift(`Protocolo #${protocolo} — solicitação registrada`,'');
-  }
-  document.querySelector('#quote-result>strong').textContent=protocolo?`Solicitação registrada — protocolo #${protocolo}`:'Sua solicitação está pronta';
-  document.querySelector('#quote-text').value = lines.join('\n');
-  const whatsappUrl = linkOrcamentoWhatsApp(company.whatsapp, lines.join('\n'));
-  const whatsappLink = document.querySelector('#send-whatsapp');
-  whatsappLink.hidden = !whatsappUrl;
-  if (whatsappUrl) {
-    whatsappLink.href = whatsappUrl;
-    // Após registrar, o cliente escolhe se deseja abrir o WhatsApp pelo link.
-  } else whatsappLink.removeAttribute('href');
-  document.querySelector('#quote-result').hidden = false; document.querySelector('#copy-status').textContent = '';
-  if(pendingFiles.length)await uploadPending();
-  document.querySelector('#quote-result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
-});
-document.querySelector('#copy-quote').addEventListener('click', async () => {
-  const field = document.querySelector('#quote-text');
-  try { await navigator.clipboard.writeText(field.value); document.querySelector('#copy-status').textContent = 'Solicitação copiada. Agora você pode compartilhá-la com a equipe.'; }
-  catch { field.focus(); field.select(); document.querySelector('#copy-status').textContent = 'Selecione o texto e copie com Ctrl+C ou pelo menu do celular.'; }
-});
-renderProducts();renderProducts(materialFilter,true);renderSelected();
+renderProducts();renderProducts(materialFilter,true);
 document.querySelector('#catalog-search').addEventListener('input',()=>renderProducts());
 document.querySelector('#equipment-search').addEventListener('input',()=>renderProducts(materialFilter,true));
 document.querySelectorAll('[data-equipment]').forEach(button=>button.addEventListener('click',()=>{equipmentFilter=button.dataset.equipment;document.querySelectorAll('[data-equipment]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));renderProducts(materialFilter,true)}));
+iniciarComercial(liveSettings||company);iniciarInteresses(liveSettings||company);direcionarChamadas(liveSettings||company);
+const corte=document.querySelector('#cortecloud-contact');
+if(corte)corte.append(botaoWhatsApp(liveSettings||company,{tipo:'PAGINA',nome:'Solicitar acesso ao Cortecloud',origem:'cortecloud'},'Pedir acesso ao Cortecloud no WhatsApp ↗'),botaoWhatsApp(liveSettings||company,{tipo:'PAGINA',nome:'Conferir meu projeto pronto no Cortecloud',origem:'cortecloud'},'Conversar sobre meu projeto pronto ↗'));
 
 const trackingForm = document.querySelector('#tracking-form');
 const trackingResult = document.querySelector('#tracking-result');
@@ -555,5 +398,3 @@ trackingForm.addEventListener('submit', async event => {
   } catch(error) { trackingError.textContent = error.name === 'TimeoutError' ? 'A consulta demorou. Tente novamente.' : error.message === 'Failed to fetch' ? 'Não foi possível conectar. Tente novamente.' : error.message; trackingError.hidden = false; }
   finally { button.disabled = false; button.textContent = 'Consultar pedido'; trackingForm.setAttribute('aria-busy','false'); }
 });
-
-const parametrosInteresse=new URLSearchParams(location.search),ofertaInicial=parametrosInteresse.get('oferta'),materialInicial=products.find(p=>p.id===parametrosInteresse.get('material'));if(ofertaInicial||materialInicial){let incluido=false;if(materialInicial){selected.set(materialInicial.id,Math.min(9999,(selected.get(materialInicial.id)||0)+1));renderSelected();form.dispatchEvent(new Event('input'));incluido=true}else incluido=adicionarOfertaAoFormulario(form,ofertaInicial);if(incluido){toast('Item incluído na solicitação. Preencha seus dados para enviar.');const url=new URL(location.href);url.searchParams.delete('oferta');url.searchParams.delete('material');history.replaceState(null,'',url.pathname+url.search+url.hash)}else toast('Reduza as observações para incluir o item.');}

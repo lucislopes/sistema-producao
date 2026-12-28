@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import {validarSolicitacao} from '../src/utils/orcamentoSite.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
@@ -6,7 +7,7 @@ import jwt from 'jsonwebtoken';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { prisma } from '../src/lib/prisma.js';
 import { comercialPublicRoutes,comercialAdminRoutes } from '../src/routes/comercialSite.routes.js';
-test('fluxo local: protocolo idempotente, conversão única, isolamento de cliente, recompra e revogação',{skip:process.env.RUN_SITE_DB_TESTS!=='1'},async()=>{
+test('fluxo local: histórico preservado, conversão única, isolamento de cliente, WhatsApp e revogação',{skip:process.env.RUN_SITE_DB_TESTS!=='1'},async()=>{
  assert.ok(['localhost','127.0.0.1','[::1]'].includes(new URL(process.env.DATABASE_URL).hostname));
  const admin=await prisma.usuario.findFirst({where:{funcionario:{funcao:'ADMIN',ativo:true}}});assert.ok(admin);
  const token=jwt.sign({id:admin.id},process.env.JWT_SECRET,{expiresIn:'5m'});
@@ -16,7 +17,8 @@ test('fluxo local: protocolo idempotente, conversão única, isolamento de clien
  try{
   client=await prisma.cliente.create({data:{nome:'Teste comercial descartável',documento:'98765432100',telefone:'61995822399'}});
   const b={chave:chaves[0],nome:'Teste comercial descartável',telefone:'61995822399',observacao:'Lista de teste',pecas:[{nome:'Lateral',material:'MDF',comprimento:1000,largura:500,quantidade:2,bordas:[]}],materiais:[]};
-  const created=await call('/public/orcamentos',b);assert.equal(created.status,201);const repeated=await call('/public/orcamentos',b);assert.equal(repeated.data.protocolo,created.data.protocolo);
+  assert.equal((await call('/public/orcamentos',b)).status,410);
+  await prisma.orcamentoSite.create({data:{id:randomUUID(),...validarSolicitacao(b)}});
   quote=await prisma.orcamentoSite.findUnique({where:{chave:chaves[0]}});
   const extras=Array.from({length:24},()=>randomUUID());chaves.push(...extras);
   await prisma.orcamentoSite.createMany({data:extras.map(chave=>({chave,nome:client.nome,telefone:client.telefone,detalhes:quote.detalhes,status:'PERDIDO'}))});
@@ -49,7 +51,8 @@ test('fluxo local: protocolo idempotente, conversão única, isolamento de clien
   assert.equal(new Set([...pagina0.data.pedidos,...pagina1.data.pedidos,...pagina2.data.pedidos].map(p=>p.id)).size,43);
   assert.equal((await call('/public/cliente/pedidos/not-own',null,login.data.token)).status,404);
   assert.equal((await call('/admin/orcamentos',null,login.data.token)).status,401);
-  assert.equal((await call(`/public/cliente/pedidos/${pedido}/recomprar`,{chave:chaves[1],telefone:'61995822399'},login.data.token)).status,201);
+  assert.equal((await call(`/public/cliente/pedidos/${pedido}/recomprar`,{chave:chaves[1],telefone:'61995822399'},login.data.token)).status,410);
+  assert.equal(await prisma.orcamentoSite.count({where:{chave:chaves[1]}}),0);
   await call(`/admin/clientes/${client.id}/revogar`,{},token);assert.equal((await call('/public/cliente/pedidos',null,login.data.token)).status,401);
  }finally{
   await prisma.orcamentoSite.deleteMany({where:{chave:{in:chaves}}});

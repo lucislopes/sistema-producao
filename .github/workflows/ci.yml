@@ -2,7 +2,7 @@ name: Validacao
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/preparacao-site-vps]
   pull_request:
 
 jobs:
@@ -42,6 +42,14 @@ jobs:
       - name: Compilar frontend
         run: npm run build
         working-directory: frontend
+
+      - name: Testar site público
+        run: npm test
+        working-directory: site
+
+      - name: Compilar site público
+        run: npm run build
+        working-directory: site
 
       - name: Validar Docker Compose
         env:

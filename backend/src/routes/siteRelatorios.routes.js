@@ -7,6 +7,16 @@ import {acessoSite} from '../utils/siteMarketing.js';
 import { ocuparAnexos, QUOTA_ANEXOS } from '../utils/anexosOrcamento.js';
 const router=Router();
 router.use(authMiddleware,(req,res,next)=>acessoSite(req.user,'RELATORIOS_EMPRESA')?next():res.status(403).json({error:'Sem permissão para relatórios da empresa.'}),(req,res,next)=>{res.setHeader('Cache-Control','private, no-store');next();});
+router.get('/interesses',async(req,res)=>{
+ try {
+  const valid=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+  const {inicio,fim}=req.query;
+  if(!valid(inicio)||!valid(fim)||inicio>fim||Date.parse(fim)-Date.parse(inicio)>732*86400000)return res.status(400).json({error:'Escolha um período válido de até dois anos.'});
+  const items=await prisma.$queryRaw`SELECT origem,tipo,"itemId",MAX(nome) AS nome,SUM(cliques)::int AS cliques FROM "InteresseWhatsappSite" WHERE dia>=${inicio}::date AND dia<=${fim}::date GROUP BY origem,tipo,"itemId" ORDER BY cliques DESC LIMIT 500`;
+  const config=await prisma.configuracaoSite.findUnique({where:{id:'principal'},select:{conteudo:true}});
+  res.json({ativo:config?.conteudo?.medirInteresse===true,items,aviso:'Cliques de interesse, sujeitos a repetições e bloqueadores. Não representam conversas confirmadas ou vendas.'});
+ }catch(e){res.status(503).json({error:'Indicadores indisponíveis. Verifique a migração do banco.'})}
+});
 router.get('/resumo',async(req,res)=>{
  try {
   const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});

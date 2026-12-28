@@ -1,0 +1,21 @@
+Privacidade e uso do site Ferramad
+
+Este site apresenta os produtos, serviços e informações institucionais da Ferramad. As consultas comerciais são encaminhadas ao WhatsApp oficial informado no próprio site. O site não recebe pagamentos nem registra novos orçamentos ou pedidos comerciais.
+
+Atendimento e serviços externos
+Ao escolher conversar pelo WhatsApp, você acessa um serviço externo. O site prepara o assunto e a referência do produto, serviço ou página; o envio da mensagem depende da sua ação no WhatsApp. As informações que você decidir compartilhar na conversa ficam sujeitas também às condições desse serviço. O mapa do Google só é carregado quando você solicita sua exibição.
+
+Área do Cliente e acompanhamento
+A consulta de pedidos utiliza o número do pedido e o documento do cliente para conferir o acesso. A Área do Cliente utiliza documento e senha para autenticação e disponibiliza os pedidos vinculados ao cadastro. A senha é armazenada de forma protegida por hash. A sessão da Área do Cliente fica na memória da página e é encerrada ao recarregar ou sair. A Área da Empresa utiliza dados de sessão no navegador para manter o acesso administrativo.
+
+Lista de interesse
+Quando habilitada, a lista é opcional e fica salva no armazenamento local deste navegador. Ela pode reunir até 20 itens para preparar uma única mensagem no WhatsApp. Não reserva mercadorias nem registra orçamento ou pedido. Os itens podem ser removidos na própria lista ou pela limpeza dos dados do navegador.
+
+Indicadores de interesse
+Quando a medição está habilitada, contamos cliques no WhatsApp por dia, origem, tipo e item. A tabela de indicadores não armazena nome, documento, telefone, mensagem, IP ou identificador persistente do visitante. Não são usados cookies de medição. Os sinais Não Rastrear e Controle Global de Privacidade impedem essa coleta. Cliques podem se repetir e não comprovam conversa, envio de mensagem ou venda.
+
+Operação e segurança
+Os servidores podem manter registros técnicos de acesso para operação e segurança. O sistema utiliza controles de autenticação e limites de tentativas para proteger consultas e acessos. Cadastros e pedidos permanecem no sistema de gestão da empresa; os indicadores de cliques não são associados automaticamente à identidade do cliente.
+
+Contato sobre seus dados
+Para esclarecer o uso de dados, solicitar informações sobre retenção ou apresentar uma solicitação de acesso, correção ou exclusão, utilize os canais oficiais da Ferramad exibidos na seção Contato. A equipe verificará a solicitação e as condições aplicáveis aos registros mantidos pela empresa.

@@ -15,8 +15,7 @@ try {
   return out;
  },{isolationLevel:'RepeatableRead'});
  if(dados.configuracaoSite.length!==1)throw new Error('Configuração local ausente ou ambígua.');
- dados.configuracaoSite[0].siteUrl='https://biomadeira.cooperagestao.com.br';
- dados.configuracaoSite[0].sistemaUrl='https://sistema.biomadeira.cooperagestao.com.br';
+ // Exportar os valores cadastrados, sem impor domínios de outra instalação.
  for(const item of dados.publicacaoSite){item.instagramId=null;item.instagramContainer=null;item.instagramEstado='MANUAL';}
  const imagens=new Set();
  const coletar=v=>{if(typeof v==='string'&&v.startsWith('/api/uploads/')){if(!/^\/api\/uploads\/site\/(configuracao|produtos|categorias|banners)\/[a-f0-9-]{36}\.(png|jpg|webp)$/.test(v))throw new Error('Referência de imagem inválida.');imagens.add(v)}else if(Array.isArray(v))v.forEach(coletar);else if(v&&typeof v==='object')Object.values(v).forEach(coletar)};

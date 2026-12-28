@@ -1,7 +1,7 @@
 import {numeroPedidoComercial,vincularPedidoSite} from '../utils/vinculoPedidoSite.js';
 import {validarOrigemComercial} from '../utils/origemComercial.js';
 import { readFile } from 'node:fs/promises';
-import { Router, json, raw } from 'express';
+import { Router, json } from 'express';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -10,43 +10,19 @@ import { authMiddleware } from '../middlewares/auth.middleware.js';
 import { roleMiddleware } from '../middlewares/role.middleware.js';
 import { criarLimitadorConsulta, resumoSite } from '../utils/acompanhamento.js';
 import { bloquearAgenda, validarLimitesPedido } from '../utils/limitesDiarios.js';
-import { validarSolicitacao, etapasOrcamento, textoSolicitacao } from '../utils/orcamentoSite.js';
+import { etapasOrcamento, textoSolicitacao } from '../utils/orcamentoSite.js';
 import { limitarProcessamento } from '../utils/limitarProcessamento.js';
 import { enderecoClienteSite } from '../utils/conviteClienteSite.js';
-import { tokenAnexos,autorizaAnexos,prepararAnexo,guardarAnexo,hashArquivo,resumoAnexo,caminhoAnexo,LIMITE_ANEXO,ocuparAnexos,QUOTA_ANEXOS } from '../utils/anexosOrcamento.js';
+import { caminhoAnexo,ocuparAnexos,QUOTA_ANEXOS } from '../utils/anexosOrcamento.js';
 const digest=value=>createHash('sha256').update(value).digest('hex');
 const failure=(res,e)=>res.status(e.statusCode||e.status||500).json({error:e.status||e.statusCode?e.message:'Não foi possível concluir. Tente novamente.'});
 const bad=message=>Object.assign(new Error(message),{status:400});
 export const comercialPublicRoutes=Router();
 comercialPublicRoutes.use(json({limit:'40kb'}),(req,res,next)=>{res.setHeader('Cache-Control','no-store');next();});
-comercialPublicRoutes.post('/orcamentos',criarLimitadorConsulta({limite:10}),async(req,res)=>{
- try{
-  if(!(await prisma.configuracaoSite.findUnique({where:{id:'principal'}}))?.ativo)return res.status(404).json({error:'Atendimento indisponível.'});
-  let dados;try{dados=validarSolicitacao(req.body)}catch(e){throw bad(e.message)}
-  const result=await prisma.orcamentoSite.upsert({where:{chave:dados.chave},update:{},create:{id:randomUUID(),...dados}});
-  res.status(201).json({protocolo:result.protocolo,id:result.id,tokenAnexos:tokenAnexos(result.chave)});
- }catch(e){failure(res,e)}
+// Registros históricos permanecem no painel. O público negocia exclusivamente no WhatsApp.
+comercialPublicRoutes.post(['/orcamentos','/orcamentos/:id/anexos','/cliente/pedidos/:id/recomprar'],async(req,res)=>{
+ try {const config=await prisma.configuracaoSite.findUnique({where:{id:'principal'}});res.status(410).json({error:'Continue o atendimento pelo WhatsApp oficial.',whatsapp:config?.ativo?config.whatsapp:null});}catch(e){failure(res,e)}
 });
-const anexoLimiter=criarLimitadorConsulta({limite:15});
-const anexoProcessamento=limitarProcessamento(1);
-comercialPublicRoutes.post('/orcamentos/:id/anexos',anexoLimiter,async(req,res,next)=>{
- try{
-  if(!(await prisma.configuracaoSite.findUnique({where:{id:'principal'},select:{ativo:true}}))?.ativo)return res.status(404).json({error:'Atendimento indisponível.'});
-  const q=await prisma.orcamentoSite.findUnique({where:{id:req.params.id}});
-  if(!autorizaAnexos(q,req.headers['x-upload-token']))return res.status(401).json({error:'Prazo de envio encerrado ou acesso inválido. Seu orçamento permanece registrado.'});
-  req.orcamentoAnexo=q;next();
- }catch(e){failure(res,e)}
-},anexoProcessamento(async(req,res)=>{
- await new Promise(resolve=>raw({type:['application/pdf','image/jpeg','image/png'],limit:LIMITE_ANEXO})(req,res,async error=>{
-  if(error){res.status(error.status||400).json({error:'Envie um arquivo de até 5 MB.'});resolve();return;}
-  try{
-   let nome;try{nome=decodeURIComponent(req.headers['x-file-name']||'arquivo');}catch{throw bad('Nome de arquivo inválido.');}
-   const file=await prepararAnexo(req.body,req.headers['content-type']?.split(';')[0],nome);
-   const saved=await guardarAnexo(prisma,req.orcamentoAnexo,file,hashArquivo(req.body));
-   res.status(201).json(resumoAnexo(saved));
-  }catch(e){failure(res,e)}finally{resolve();}
- }));
-}));
 const loginLimiter=criarLimitadorConsulta({limite:10});
 const senhaLimiter=limitarProcessamento(2);
 comercialPublicRoutes.post('/cliente/ativar',loginLimiter,senhaLimiter(async(req,res)=>{
@@ -79,9 +55,6 @@ comercialPublicRoutes.get('/cliente/pedidos',clienteAuth,async(req,res)=>{
 });
 comercialPublicRoutes.get('/cliente/pedidos/:id',clienteAuth,async(req,res)=>{
  try{const p=await prisma.pedido.findFirst({where:{id:req.params.id,clienteId:req.clienteId},select:{numeroPedido:true,numeroPedidoManual:true,origemPedido:true,status:true,dataEntrega:true,tipoEntrega:true,historicos:{select:{tipo:true,descricao:true,createdAt:true},orderBy:{createdAt:'desc'},take:100}}});if(!p)return res.status(404).json({error:'Pedido não encontrado.'});const q=await prisma.orcamentoSite.findFirst({where:{pedidoId:req.params.id}});res.json({...resumoSite(p),recompra:{pecas:q?.detalhes.pecas||[],materiais:q?.detalhes.materiais||[]}});}catch(e){failure(res,e)}
-});
-comercialPublicRoutes.post('/cliente/pedidos/:id/recomprar',clienteAuth,criarLimitadorConsulta({limite:10}),async(req,res)=>{
- try{const q=await prisma.orcamentoSite.findFirst({where:{pedidoId:req.params.id}});const p=await prisma.pedido.findFirst({where:{id:req.params.id,clienteId:req.clienteId},include:{cliente:true}});if(!p)return res.status(404).json({error:'Pedido não encontrado.'});let dados;try{dados=validarSolicitacao({...req.body,nome:p.cliente.nome,telefone:p.cliente.telefone||req.body.telefone,documento:p.cliente.documento?.replace(/\D/g,''),email:p.cliente.email||'',observacao:req.body.observacao||`Recompra do pedido ${p.numeroPedidoManual||p.numeroPedido}. Confirmar materiais, medidas e valores com a equipe.`,pecas:req.body.pecas||q?.detalhes.pecas||[],materiais:req.body.materiais||q?.detalhes.materiais||[]})}catch(e){throw bad(e.message)}const result=await prisma.orcamentoSite.upsert({where:{chave:dados.chave},update:{},create:{id:randomUUID(),...dados}});res.status(201).json({protocolo:result.protocolo,id:result.id,tokenAnexos:tokenAnexos(result.chave)});}catch(e){failure(res,e)}
 });
 export const comercialAdminRoutes=Router();
 comercialAdminRoutes.use(authMiddleware,roleMiddleware('ADMIN'),json({limit:'40kb'}));

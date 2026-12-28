@@ -28,17 +28,17 @@ test('galeria navega por setas, teclado e gesto sem alterar outras promoções',
  const original=global.document;global.document={createElement:tag=>new Element(tag)};
  try{const item={titulo:'MDF',imagemUrl:'capa.jpg',galeria:['foto1.jpg','foto2.jpg','capa.jpg']};assert.deepEqual(imagensPromocao(item),['capa.jpg','foto1.jpg','foto2.jpg']);const gallery=galeriaPromocao(item),[image,controls]=gallery.children,[prev,count,next]=controls.children;assert.equal(image.src,'capa.jpg');next.onclick();assert.equal(image.src,'foto1.jpg');assert.equal(count.textContent,'2 / 3');gallery.events.keydown({key:'ArrowRight',preventDefault(){}});assert.equal(image.src,'foto2.jpg');next.onclick();assert.equal(image.src,'capa.jpg');prev.onclick();assert.equal(image.src,'foto2.jpg');image.events.touchstart({touches:[{clientX:200}]});image.events.touchend({changedTouches:[{clientX:100}]});assert.equal(image.src,'capa.jpg');assert.equal(galeriaPromocao({titulo:'Outro',imagemUrl:'outro.jpg'}).children[0].src,'outro.jpg')}finally{global.document=original}
 });
-test('material com slug oferece WhatsApp e orçamento com ID do produto, sem abrir página institucional',()=>{
- const original=global.document;global.document={createElement:tag=>new Element(tag)};
+test('produto com slug abre ficha e WhatsApp contextualizado, sem formulário comercial',()=>{
+ const original=global.document;global.document={createElement:tag=>new Element(tag),createTextNode:text=>({textContent:text})};
  try{
   const item={id:'material-123',slug:'mdf-branco',tipoVenda:'MATERIAL',titulo:'MDF Branco',descricao:'18 mm',preco:null};
   const result=card(item,{whatsapp:'5561999999999'}),actions=result.children.find(c=>c.className==='offer-actions');assert.ok(actions);
-  const zap=new URL(actions.children[0].href);assert.equal(zap.hostname,'wa.me');assert.match(zap.searchParams.get('text'),/neste produto: MDF Branco/);assert.ok(!zap.searchParams.get('text').includes('R$'));
-  const quote=new URL(actions.children[1].href,'http://localhost:5180/pagina.html');assert.equal(quote.origin,'http://localhost:5180');assert.equal(quote.pathname,'/index.html');assert.equal(quote.searchParams.get('material'),item.id);assert.equal(quote.hash,'#orcamento');assert.match(quote.searchParams.get('oferta'),/MDF Branco/);
-  const marca=card({titulo:'Fabricante',descricao:'Marca parceira',tipo:'MARCA',slug:'fabricante'});assert.ok(marca.children.some(c=>c.href==='./pagina.html?slug=fabricante'));
+  const zap=new URL(actions.children[0].href);assert.equal(zap.hostname,'wa.me');assert.match(zap.searchParams.get('text'),/produto: MDF Branco/);assert.ok(!zap.searchParams.get('text').includes('R$'));
+  const title=result.children.find(c=>c.tag==='h3');assert.equal(title.children[0].href,'./pagina.html?tipo=PRODUTO&slug=mdf-branco');
+  assert.ok(!JSON.stringify(result).includes('Adicionar ao orçamento'));
  }finally{global.document=original}
 });
-test('material sem WhatsApp mantém opção de orçamento',()=>{
- const original=global.document;global.document={createElement:tag=>new Element(tag)};
- try{const result=card({id:'material',tipoVenda:'MATERIAL',slug:'material',titulo:'MDF',descricao:'Painel'});const actions=result.children.find(c=>c.className==='offer-actions');assert.equal(actions.children.length,1);assert.match(actions.children[0].href,/material=material/)}finally{global.document=original}
+test('sem WhatsApp cadastrado a vitrine não gera destino comercial fictício',()=>{
+ const original=global.document;global.document={createElement:tag=>new Element(tag),createTextNode:text=>({textContent:text})};
+ try{const result=card({id:'material',tipoVenda:'MATERIAL',slug:'material',titulo:'MDF',descricao:'Painel'});const actions=result.children.find(c=>c.className==='offer-actions');assert.equal(actions.children[0].href,undefined);assert.equal(actions.children[0].attributes['aria-disabled'],'true')}finally{global.document=original}
 });

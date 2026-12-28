@@ -1,0 +1,35 @@
+{
+  "versao": 1,
+  "dominioOficial": "https://ferramad.com.br/",
+  "repositorio": "https://github.com/lucislopes/sistema-producao.git",
+  "modoPadrao": "conferencia_sem_gravacao",
+  "configuracaoProposta": {
+    "siteUrl": "https://ferramad.com.br/",
+    "politicaPrivacidadeArquivo": "privacidade-ferramad.txt",
+    "regraPoliticaPrivacidade": "preencher somente se vazia; preservar texto existente",
+    "regraIndicadoresELista": "preservar os valores existentes em produção; qualquer ativação será apresentada antes da publicação"
+  },
+  "variaveisAmbientePropostas": {
+    "CORS_ORIGINS": {
+      "operacao": "acrescentar sem remover as origens atuais",
+      "adicionar": ["https://ferramad.com.br"]
+    },
+    "demaisVariaveis": "preservar, incluindo JWT_SECRET, DATABASE_URL e integrações existentes"
+  },
+  "preservar": [
+    "sistemaUrl e rotas de entrada existentes do sistema",
+    "telefone, WhatsApp, identidade, horários, redes e conteúdo publicado",
+    "variáveis de ambiente e JWT_SECRET existentes",
+    "projeto Compose, credenciais e volumes existentes",
+    "usuários, clientes, pedidos, históricos e anexos existentes"
+  ],
+  "naoTransferirDoLocal": [
+    "banco local completo",
+    "cliques e dados de teste",
+    "usuários e senhas locais",
+    "configurações de exemplo, preços ou disponibilidade"
+  ],
+  "novaMigracaoDestaRevisao": "20261228010000_interesse_whatsapp",
+  "regraMigracoes": "comparar com o histórico real da VPS e revisar todas as pendentes antes de aplicar",
+  "regraConteudo": "não executar importação/exportação para substituir conteúdo já existente na VPS"
+}

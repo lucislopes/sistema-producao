@@ -1,5 +1,7 @@
 # Implantação segura na VPS
 
+Para a atualização atual da Ferramad, use [PLANO-PUBLICACAO-FERRAMAD.md](PLANO-PUBLICACAO-FERRAMAD.md). O domínio oficial confirmado é **https://ferramad.com.br/**. As seções abaixo registram atualizações anteriores; não substituem a conferência da instalação atual nem autorizam trocar configurações ou volumes.
+
 ## Limites diários de fretes e chapas
 
 Esta atualização requer a migration `20260915120000_limites_diarios`. Após o backup e o build das imagens, aplique antes de iniciar o novo backend:

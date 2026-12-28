@@ -2,19 +2,17 @@
 
 ## Onde usar
 
-- Site: formulário de orçamento registra uma solicitação com protocolo. A lista de corte e os materiais ficam associados ao orçamento. WhatsApp passa a ser uma opção de conversa **depois** da confirmação do registro.
-- ADMIN: **Site / Marketing → Atendimento e clientes**, `/site/comercial` no painel.
-- Site: **Área do Cliente**, `#area-cliente`; consulta individual continua em `#consultar-pedido`.
+O site é uma vitrine institucional e comercial. Produtos, máquinas, ferramentas, serviços, promoções e orientações abrem o WhatsApp oficial das configurações. As mensagens identificam assunto e origem; abrir a conversa não comprova envio, orçamento ou venda.
 
-## Atendimento
+Não há formulário comercial, checkout, pagamento ou novo registro de orçamento/protocolo no site. As antigas rotas públicas de orçamento, anexos e recompra respondem HTTP 410. Registros históricos e suas operações administrativas permanecem disponíveis no painel existente.
 
-Fila com Novo, Em análise, Enviado, Aprovado e Perdido. Abra a solicitação, selecione responsável, informe proposta, valor e nota interna, depois salve. A primeira atualização registra o tempo até atendimento. Abrir uma proposta no WhatsApp não confirma envio; o operador precisa conversar com o cliente e manter a situação atualizada.
+Em Textos e fotos do site, o administrador pode ativar a lista de interesse (até 20 itens locais, removíveis) e a medição de cliques. Ambas ficam desativadas por padrão. A lista não reserva mercadorias nem calcula valores. O cliente confirma o envio no WhatsApp.
 
-Após salvar como Aprovado, selecione cliente e vendedor existentes, previsão confirmada e forma de recebimento. Se o cadastro não existir, crie em Clientes. Converter cria apenas um pedido por orçamento, respeita limites de produção/fretes e registra histórico. A lista de corte vai nas observações; precisa de revisão pela produção antes de montar planos. Não há cálculo de aproveitamento, baixa de estoque ou plano de corte automático. A data desejada pelo cliente não é promessa de entrega.
+O Cortecloud mantém o fluxo de pedir acesso à equipe, preparar o projeto e solicitar conferência pelo WhatsApp. Arquivos são compartilhados diretamente na conversa. O acompanhamento de pedidos existentes permanece em Consultar pedido e na Área do Cliente.
 
-Pedidos prontos aparecem na seção de avisos. Prepare a conversa no WhatsApp e use **Confirmar que avisei o cliente** somente após contato. Não há envio automático, provedor WhatsApp, SMTP ou confirmação de leitura conectados. O registro identifica usuário e horário.
+## Indicadores
 
-Indicadores dos últimos 30 dias: solicitações, pedidos convertidos e tempo médio até primeira atualização. Fila e avisos têm páginas de 20 registros; orçamentos carregam os detalhes somente ao abrir. Avisos pendentes aparecem primeiro.
+O painel do site mostra cliques por origem, tipo e item, separados das conversões de orçamentos históricos. A coleta agrega contadores diários e não grava mensagens, IPs ou dados de clientes na tabela de indicadores. Repetições e bloqueadores afetam a contagem. DNT e GPC impedem a coleta.
 
 ## Área do Cliente
 
@@ -24,21 +22,12 @@ O próprio cliente confirma seu documento e define uma senha de pelo menos 10 ca
 
 Login por documento e senha; sessão de uma hora mantida apenas na memória da página. Recarregar exige login novamente. Tokens possuem audiência separada e não dão acesso às APIs administrativas. CPF/CNPJ duplicado em mais de um cadastro bloqueia login; regularize o cadastro.
 
-Listagem paginada (20 por página), pedidos em andamento primeiro, detalhes e histórico. O servidor aplica o vínculo `clienteId` em toda consulta. Recompra traz as peças do orçamento de origem, quando disponível, para revisar no formulário. Pedidos antigos sem orçamento de origem exigem nova descrição. Solicitar novamente cria **novo orçamento**, sujeito à conferência de disponibilidade e valores, e não duplica automaticamente um pedido.
+Listagem paginada (20 por página), pedidos em andamento primeiro, detalhes e histórico. O servidor aplica o vínculo `clienteId` em toda consulta. Consultar novamente no WhatsApp prepara uma conversa com a referência do pedido. Não cria orçamento nem duplica pedidos.
 
 ## Banco e operação
 
-Migration aditiva `20261006010000_fluxo_comercial_site`, aplicada somente no banco local depois de backup. Novas tabelas: OrcamentoSite, AcessoClienteSite, AvisoPedidoSite. Não altera pedidos anteriores. Prisma client regenerado; backend local reiniciado.
+As tabelas e integrações anteriores são preservadas. A migração aditiva `20261228010000_interesse_whatsapp` cria os contadores; foi aplicada apenas no banco local, após backup. Para evidências, arquivos e publicação, consulte [Revisão da vitrine](REVISAO-VITRINE-WHATSAPP.md).
 
-Rotas novas: públicas `/atendimento-site/*`; administrativas `/comercial-site/*`, exclusivamente ADMIN. Proxy local do site permite os caminhos específicos de atendimento e mantém o limite de 40 KB. Na futura VPS, manter o encaminhamento `/api/`, HTTPS, backup do banco e volume de imagens. Nada foi implantado na VPS.
-
-Validação: builds do site/painel, testes de payload e teste integrado local de protocolo idempotente, conversão única, aviso manual, indicadores, convite de uso único, login, isolamento de cliente, recompra, revogação e rejeição de token de cliente na API ADMIN. Dados temporários removidos ao terminar.
-
-```powershell
-cd C:\sistema-producao\backend
-$env:RUN_SITE_DB_TESTS='1'
-node --test test/orcamentoSite.test.js test/comercialSite.integration.test.js
-```
 # Acesso preparado a partir do pedido
 
 Administradores veem **Preparar acesso para WhatsApp** no detalhe de qualquer pedido, após criar um pedido no cadastro e após converter um orçamento. A criação do pedido não envia mensagens. Para pedidos com produção, **Continuar para o plano de corte** mantém a etapa de cadastrar os planos.

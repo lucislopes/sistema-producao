@@ -11,16 +11,13 @@ try{
  const pacote=JSON.parse(await readFile(path.join(root,'conteudo.json'),'utf8'));
  const manifesto=JSON.parse(await readFile(path.join(root,'manifesto.json'),'utf8'));
  if(pacote.versao!==1||pacote.dados.configuracaoSite?.length!==1)throw new Error('Pacote inválido.');
- const normalizar=v=>{
-  if(typeof v==='string'&&/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(v)){const u=new URL(v);return 'https://biomadeira.cooperagestao.com.br'+u.pathname+u.search+u.hash;}
-  if(Array.isArray(v))return v.map(normalizar);
-  if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,val])=>[k,normalizar(val)]));
-  return v;
- };
- const dados=normalizar(pacote.dados);
+ // Importação inicial somente: preservar endereços do pacote sem reescrita implícita.
+ const dados=pacote.dados;
  for(const m of modelos){if(!Array.isArray(dados[m])||dados[m].length!==manifesto.contagens[m])throw new Error('Contagem inválida: '+m);for(const r of dados[m])for(const k of ['createdAt','updatedAt','inicio','fim'])if(r[k])r[k]=new Date(r[k]);}
- dados.configuracaoSite[0].siteUrl='https://biomadeira.cooperagestao.com.br';
- dados.configuracaoSite[0].sistemaUrl='https://sistema.biomadeira.cooperagestao.com.br';
+ if(aplicar&&process.env.NODE_ENV==='production'){
+  const urls=[dados.configuracaoSite[0].siteUrl,dados.configuracaoSite[0].sistemaUrl].filter(Boolean);
+  for(const value of urls){const url=new URL(value);if(url.protocol!=='https:'||['localhost','127.0.0.1','[::1]'].includes(url.hostname))throw new Error('Revise os endereços HTTPS do pacote antes de importar em produção.');}
+ }
  const arquivos=[];
  for(const item of manifesto.arquivos){
   if(!/^uploads\/site\/(configuracao|produtos|categorias|banners)\/[a-f0-9-]{36}\.(png|jpg|webp)$/.test(item.arquivo))throw new Error('Caminho inválido.');

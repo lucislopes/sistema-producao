@@ -1,5 +1,7 @@
 # Publicação Biomadeira preservando a produção
 
+Documento histórico, substituído para esta atualização por [PLANO-PUBLICACAO-FERRAMAD.md](PLANO-PUBLICACAO-FERRAMAD.md). O domínio oficial confirmado pelo usuário é **https://ferramad.com.br/**. Não executar a proposta antiga de troca de domínio ou criação de subdomínios.
+
 ## Endereços propostos (aguardando escolha)
 
 - Site público: https://biomadeira.cooperagestao.com.br/
