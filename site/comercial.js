@@ -35,7 +35,8 @@ export function direcionarChamadas(config, raiz=document) {
     const href=a.getAttribute('href');
     if(!/^(?:\.\/index\.html)?#orcamento$/.test(href))continue;
     const contexto={tipo:'PAGINA',nome:/cortecloud/i.test(a.textContent)?'Solicitar acesso ao Cortecloud':document.title,origem:a.closest('section')?.id||'navegacao'};
-    const novo=botaoWhatsApp(config,contexto,/cortecloud/i.test(a.textContent)?'Pedir acesso ao Cortecloud ↗':'Falar com a equipe no WhatsApp ↗');
+    const chamada=/cortecloud/i.test(a.textContent)?'Pedir acesso ao Cortecloud ↗':(a.classList.contains('header-cta')||a.closest('.mobile-actions'))?'Falar no WhatsApp ↗':'Falar com a equipe no WhatsApp ↗';
+    const novo=botaoWhatsApp(config,contexto,chamada);
     a.href=novo.getAttribute('href')||'#contato';a.textContent=novo.textContent;a.dataset.comercial=JSON.stringify(contexto);a.target='_blank';a.rel='noopener noreferrer';
     if(!novo.hasAttribute('href')){a.removeAttribute('href');a.setAttribute('aria-disabled','true');}
   }

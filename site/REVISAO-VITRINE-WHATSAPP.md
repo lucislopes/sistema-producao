@@ -109,3 +109,9 @@ O usuário confirmou **https://ferramad.com.br/** e executará a publicação na
 A conferência pública da produção encontrou `siteUrl=https://ferramad.com/`, CORS aceitando `.com` e rejeitando `.com.br`, e sitemap ainda inexistente (404). A proposta corrige o endereço oficial e acrescenta sua origem à lista existente. O acesso do sistema, os contatos, a logo, o conteúdo publicado, `.env`, credenciais, banco e uploads da VPS serão preservados. Não haverá importação do banco ou dos cliques locais.
 
 O procedimento revisável e os resultados dos 191 testes e builds estão em [PLANO-PUBLICACAO-FERRAMAD.md](../PLANO-PUBLICACAO-FERRAMAD.md). A configuração começa em modo de conferência sem gravação e tem aplicação explícita. O script de conferência da VPS é somente leitura. O código será disponibilizado na branch de preparação; não foi executado deploy remoto.
+
+## Ajuste posterior do cabeçalho
+
+A inclusão da busca e a chamada longa de WhatsApp consumiam o espaço do menu. A busca passou a usar uma lupa com nome acessível no desktop e mantém o rótulo no menu compacto. O botão do cabeçalho e a ação móvel usam “Falar no WhatsApp”. A partir de 1366 pixels, o menu permanece em uma linha; abaixo disso, abre por botão, sem criar uma segunda linha de navegação permanente. Foram removidas duas regras repetidas que forçavam o menu para uma linha abaixo da marca.
+
+Também foram corrigidas a largura da lista de interesse com margens no celular e a quebra do texto nas ações móveis. Conferência via emulação real do Chrome em 1548, 1430, 1366, 1365, 1301, 1280, 1024, 800, 768, 390 e 320 pixels: sem transbordamento ou sobreposição, menu compacto abre/fecha e busca leva ao campo do catálogo. Os 22 testes do site e o build passaram. Nenhum indicador de interesse foi gravado pela conferência do cabeçalho.
