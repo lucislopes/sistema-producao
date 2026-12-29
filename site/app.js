@@ -1,4 +1,5 @@
 import {aplicarSEO} from './seo.js';
+import {iniciarNavegacao} from './acessibilidade.js';
 import {imagemCatalogo} from './imagensCatalogo.js';
 import {resolverConteudo,aplicarAjusteImagem,aplicarTamanhosSite} from './config.js';
 import {aplicarOrdemSecoes,aplicarVisibilidadeSecoes} from './config.js';
@@ -69,7 +70,7 @@ async function carregarIdentidade() {
   document.querySelector('[name="description"]').content = `MDF, corte sob medida e acabamentos para marceneiros. Conheça ${company.name} e prepare sua solicitação de orçamento.`;
   document.querySelector('[property="og:title"]').content = `${company.name} — Do painel ao seu próximo projeto`;
   document.querySelector('[name="theme-color"]').content = company.colors.primary;
-  document.querySelectorAll('img[src="./assets/logo-ferramad-original.png"]').forEach(image => {
+  document.querySelectorAll('img[data-company-logo]').forEach(image => {
     image.alt = company.name; aplicarAjusteImagem(image,settings.ajustesImagens?.logoUrl);
     if (company.logo) image.src = company.logo;
     else { const name = document.createElement('strong'); name.textContent = company.name; image.replaceWith(name); }
@@ -87,10 +88,6 @@ async function carregarIdentidade() {
 
   adicionarLink('Acesso ao sistema', settings.sistemaUrl);
   document.querySelector('footer').prepend(links);
-  if (settings.siteUrl) {
-    const canonical = document.createElement('link'); canonical.rel = 'canonical'; canonical.href = settings.siteUrl; document.head.append(canonical);
-  }
-  const schema=document.createElement('script');schema.type='application/ld+json';schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':'LocalBusiness',name:settings.nome,telephone:settings.telefone,email:settings.email,image:settings.logoUrl,url:settings.siteUrl||location.origin,address:settings.conteudo?.enderecoContato});document.head.append(schema);
   const bindings = {
     beneficio1: ".value-strip>div:nth-child(1) strong",
     beneficio2: ".value-strip>div:nth-child(2) strong",
@@ -188,7 +185,7 @@ async function carregarIdentidade() {
   const mapAddress = content.enderecoContato?.trim();
   const mapQuery = content.localizacaoMapa?.trim() || (mapAddress ? company.name : '');
   const locationUrl = content.localizacaoUrl || (mapAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}` : '');
-  for(const [label,url] of [[`Fale pelo WhatsApp: ${String(settings.whatsapp || '').replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3')}`,settings.whatsapp ? `https://wa.me/${settings.whatsapp}` : ''],['Abrir no Google Maps',mapAddress ? '' : locationUrl]]) {
+  for(const [label,url] of [[`Fale pelo WhatsApp: ${String(settings.whatsapp || '').replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3')}`,settings.whatsapp ? `https://wa.me/${settings.whatsapp}` : ''],['Abrir localização cadastrada',content.localizacaoUrl||(!mapAddress?locationUrl:'')]]) {
     if(!url)continue;
     try { const parsed=new URL(url); if(!['https:','http:'].includes(parsed.protocol))continue; const link=document.createElement('a');link.className='button';link.textContent=label;link.href=parsed.href;link.target='_blank';link.rel='noopener noreferrer';contact.append(link); } catch {}
   }
@@ -200,7 +197,7 @@ async function carregarIdentidade() {
     frame.hidden=true;const carregarMapa=document.createElement('button');carregarMapa.type='button';carregarMapa.className='button';carregarMapa.textContent='Carregar mapa do Google (serviço externo)';carregarMapa.onclick=()=>{frame.src=`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;frame.hidden=false;carregarMapa.remove()};
     frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.allowFullscreen=true;
     const route=document.createElement('a');route.className='button';route.textContent='Traçar rota';
-    route.href=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`;
+    route.href=content.localizacaoUrl||`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`;
     route.target='_blank';route.rel='noopener noreferrer';
     map.append(heading,hint,carregarMapa,frame,route);document.querySelector('#contato').append(map);
   }
@@ -342,8 +339,7 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
   renderProducts(button.dataset.filter);
 }));
 const menu = document.querySelector('#menu-toggle');
-menu.addEventListener('click', () => { const open = document.querySelector('#navigation').classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu'); });
-document.querySelectorAll('#navigation a').forEach(link => link.addEventListener('click', () => { document.querySelector('#navigation').classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Abrir menu'); }));
+iniciarNavegacao(menu,document.querySelector('#navigation'));
 for(const [indice,article] of [...document.querySelectorAll('.service-list article')].entries()){
  if(article.hidden)continue;
  const nome=article.querySelector('h3')?.textContent;

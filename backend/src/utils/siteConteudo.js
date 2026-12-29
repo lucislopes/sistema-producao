@@ -32,7 +32,7 @@ export const camposConteudo = {
   servico4Titulo: ['Serviço 4 — título', 150], servico4Texto: ['Serviço 4 — descrição', 600],
   servico5Titulo: ['Serviço 5 — título', 150], servico5Texto: ['Serviço 5 — descrição', 600],
   enderecoContato: ['Endereço de atendimento', 500], horarioContato: ['Horário de atendimento', 500],
-  orientacoesRetirada: ['Orientações de retirada', 1000], localizacaoUrl: ['Link da localização (HTTP ou HTTPS)', 2048],
+  orientacoesRetirada: ['Orientações de retirada', 1000], localizacaoUrl: ['Link do Perfil da Empresa ou localização (HTTP ou HTTPS)', 2048],
   localizacaoMapa: ['Local no mapa (nome, endereço ou coordenadas)', 500],
   chamadaTopo: ['Chamada do topo', 200],
   chamadaHome: ['Chamada da página inicial', 150],

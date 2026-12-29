@@ -2,6 +2,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import {gzipSync} from 'node:zlib';
 const root = fileURLToPath(new URL('./', import.meta.url));
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 http.createServer(async (req, res) => {
@@ -60,13 +61,18 @@ http.createServer(async (req, res) => {
     }
     const target = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
     const relative = path.relative(root, target);
-    if (relative.startsWith('..') || path.isAbsolute(relative) || !['index.html', 'styles.css', 'modernizacao.css', 'estudio.html', 'estudio.css', 'estudio.js', 'app.js', 'config.js', 'whatsapp.js', 'comercial.js', 'projeto.js', 'interesses.js', 'seo.js', 'cliente.js', 'ativar-acesso.html', 'ativar-acesso.js','admin.html','admin.js','admin.css','marketing.js','ofertas.js','imagensCatalogo.js','pagina.html','pagina.js','redes.js'].includes(relative) && !relative.startsWith(`assets${path.sep}`)) {
+    if (relative.startsWith('..') || path.isAbsolute(relative) || !['index.html', 'styles.css', 'modernizacao.css', 'estudio.html', 'estudio.css', 'estudio.js', 'app.js', 'config.js', 'whatsapp.js', 'comercial.js', 'projeto.js', 'interesses.js', 'seo.js', 'acessibilidade.js', 'cliente.js', 'ativar-acesso.html', 'ativar-acesso.js','admin.html','admin.js','admin.css','marketing.js','ofertas.js','imagensCatalogo.js','pagina.html','pagina.js','redes.js'].includes(relative) && !relative.startsWith(`assets${path.sep}`)) {
       res.writeHead(404); res.end('Não encontrado'); return;
     }
     let content = await readFile(target);
     if(path.extname(target)==='.html'&&content.includes(Buffer.from('seo-fallback'))){
       try{const query=new URL(req.url,'http://localhost').search;const r=await fetch('http://127.0.0.1:3333/public/metadados'+query,{signal:AbortSignal.timeout(5000)});if(r.ok)content=Buffer.from(content.toString().replace(/<!--# block name="seo-fallback" -->[\s\S]*?<!--# endblock -->\s*<!--# include virtual="[^"]+" stub="seo-fallback" -->/,await r.text()))}catch{}
     }
-    res.writeHead(200, { 'Content-Type': types[path.extname(target)] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' }); res.end(content);
+    const mime=types[path.extname(target)]||'application/octet-stream';
+    const headers={'Content-Type':mime,'X-Content-Type-Options':'nosniff','Vary':'Accept-Encoding'};
+    if(content.length>=1024&&/^(?:text\/|application\/javascript|image\/svg)/.test(mime)&&/(?:^|,)\s*gzip\s*(?:,|$)/i.test(req.headers['accept-encoding']||'')){
+      content=gzipSync(content);headers['Content-Encoding']='gzip';
+    }
+    res.writeHead(200,headers);res.end(content);
   } catch { res.writeHead(404); res.end('Não encontrado'); }
 }).listen(Number(process.env.SITE_PORT) || 5180, '127.0.0.1', function () { console.log('Ferramad: http://127.0.0.1:' + this.address().port); });

@@ -18,7 +18,7 @@ export function linksRedes(settings){
 export function mostrarRedes(settings){
  document.querySelectorAll('[data-social-links]').forEach(el=>el.remove());
  const links=linksRedes(settings);if(!links.length)return;
- for(const target of [document.querySelector('.topbar'),document.querySelector('footer'),document.querySelector('.page-header')].filter(Boolean)){
+ for(const target of [document.querySelector('.topbar')||document.querySelector('.page-header'),document.querySelector('footer')].filter(Boolean)){
    const nav=document.createElement('nav');nav.className='social-links';nav.dataset.socialLinks='';nav.setAttribute('aria-label','Redes sociais da empresa');
    for(const link of links){const a=document.createElement('a');a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',`${link.nome} da empresa (abre em nova aba)`);a.title=link.nome;
      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');for(const d of link.paths){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);p.setAttribute('fill-rule','evenodd');svg.append(p)}a.append(svg);nav.append(a);

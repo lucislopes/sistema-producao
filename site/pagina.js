@@ -1,6 +1,7 @@
 import {botaoWhatsApp,direcionarChamadas,iniciarComercial} from './comercial.js';
 import {iniciarInteresses,botaoInteresse} from './interesses.js';
-import {aplicarSEO} from './seo.js';
+import {aplicarSEO,localidadeCadastrada} from './seo.js';
+import {iniciarNavegacao} from './acessibilidade.js';
 import {paginasPublicadas,aplicarAjusteImagem,aplicarTamanhosSite} from './config.js';
 import {mostrarRedes} from './redes.js';
 import {card,galeriaPromocao,ajustarImagemServico} from './marketing.js';
@@ -19,8 +20,9 @@ async function listarProdutos(itens,config){
  busca.addEventListener('input',render);for(const select of [tipo,marca,categoria])select.addEventListener('change',render);render();
 }
 const params=new URLSearchParams(location.search),tipo=params.get('tipo')||'SERVICO',slug=params.get('slug'),body=document.querySelector('#page-body'),titulo=document.querySelector('#page-title');
-const menu=document.querySelector('#page-menu-toggle'),navigation=document.querySelector('#page-navigation');menu.addEventListener('click',()=>{const open=navigation.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Fechar menu':'Abrir menu')});for(const link of navigation.querySelectorAll('a')){if(link.getAttribute('href')==='?tipo='+tipo&&!slug)link.setAttribute('aria-current','page');}
-try{const config=await fetch('/api/public/configuracao',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});aplicarSEO(config,{descricao:config.conteudo?.seoDescricao||''});mostrarRedes(config);if(config.conteudo?.chamadaTopo)document.querySelector('.topbar>span').textContent=config.conteudo.chamadaTopo;if(config.conteudo?.textoRodape)document.querySelector('.footer-main>p').textContent=config.conteudo.textoRodape;aplicarTamanhosSite(config.ajustesImagens?.tamanhosSite);document.querySelector('#page-company').textContent=config.nome;if(!config.logoUrl){document.querySelector('#page-logo').hidden=true;document.querySelector('#page-footer-logo').hidden=true;}if(config.logoUrl){document.querySelector('#page-logo').src=config.logoUrl;document.querySelector('#page-footer-logo').src=config.logoUrl;}for(const img of document.querySelectorAll('#page-logo,#page-footer-logo')){img.alt=config.nome;aplicarAjusteImagem(img,config.ajustesImagens?.logoUrl);}document.documentElement.style.setProperty('--primary',config.corPrimaria);document.documentElement.style.setProperty('--accent',config.corDestaque);
+const menu=document.querySelector('#page-menu-toggle'),navigation=document.querySelector('#page-navigation');iniciarNavegacao(menu,navigation);for(const link of navigation.querySelectorAll('a')){if(link.getAttribute('href')==='?tipo='+tipo&&!slug)link.setAttribute('aria-current','page');}
+body.setAttribute('aria-busy','true');
+try{const config=await fetch('/api/public/configuracao',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});mostrarRedes(config);if(config.conteudo?.chamadaTopo)document.querySelector('.topbar>span').textContent=config.conteudo.chamadaTopo;if(config.conteudo?.textoRodape)document.querySelector('.footer-main>p').textContent=config.conteudo.textoRodape;aplicarTamanhosSite(config.ajustesImagens?.tamanhosSite);document.querySelector('#page-company').textContent=config.nome;if(!config.logoUrl){document.querySelector('#page-logo').hidden=true;document.querySelector('#page-footer-logo').hidden=true;}if(config.logoUrl){document.querySelector('#page-logo').src=config.logoUrl;document.querySelector('#page-footer-logo').src=config.logoUrl;}for(const img of document.querySelectorAll('#page-logo,#page-footer-logo')){img.alt=config.nome;aplicarAjusteImagem(img,config.ajustesImagens?.logoUrl);}document.documentElement.style.setProperty('--primary',config.corPrimaria);document.documentElement.style.setProperty('--accent',config.corDestaque);
  const fonte=tipo==='PRODUTO'?'produtos':['PROMOCAO','PUBLICACAO'].includes(tipo)?'publicacoes':'paginas';const response=await fetch(`/api/public/${fonte}`,{cache:'no-store'});if(!response.ok)throw 0;const resposta=await response.json();const dados=fonte==='paginas'?paginasPublicadas(resposta):resposta;let itens=fonte==='paginas'?dados.filter(i=>slug?(i.slug||i.id)===slug:i.tipo===tipo):dados.map(i=>({...i,titulo:i.titulo||i.nome,descricao:i.descricao||i.descricaoCurta||'',imagemUrl:i.imagemUrl||i.imagemPrincipalUrl}));
  if(slug&&fonte!=='paginas')itens=itens.filter(i=>(i.slug||i.id)===slug);
  titulo.textContent=(slug||(['HISTORIA','CONTATO','LOCALIZACAO'].includes(tipo)&&itens.length===1))&&itens[0]?itens[0].titulo:({PRODUTO:'Produtos',SERVICO:'Central de serviços',MARCA:'Marcas',HISTORIA:'Nossa história',CONTATO:'Contato',LOCALIZACAO:'Localização',PROMOCAO:'Promoções e novidades'}[tipo]||'Conheça nossas soluções');document.querySelector('#page-breadcrumb-current').textContent=titulo.textContent;document.title=`${titulo.textContent} — ${config.nome}`;body.replaceChildren();
@@ -66,6 +68,17 @@ try{const config=await fetch('/api/public/configuracao',{cache:'no-store'}).then
    if(outros.length){const h=document.createElement('h2');h.textContent='Conheça também';const grid=document.createElement('div');grid.className='marketing-grid';outros.forEach(p=>grid.append(card(p,config)));body.append(h,grid);}
  }
  if(tipo==='CONTATO'){const p=document.createElement('p');p.className='configured-text';p.textContent=[config.telefone,config.email,config.conteudo?.enderecoContato,config.conteudo?.horarioContato].filter(Boolean).join('\n');body.append(p)}
- aplicarSEO(config,{titulo:document.title,descricao:(item?.descricao||config.conteudo?.seoDescricao||'').slice(0,160),imagem:item?.imagemUrl,tipo:item?.tipo||tipo,slug:item?(item.slug||item.id):undefined});
+ if((tipo==='SERVICO'||(tipo==='PRODUTO'&&item))&&(config.conteudo?.enderecoContato||config.conteudo?.horarioContato||config.telefone)){
+   const local=document.createElement('section');local.className='service-location';local.setAttribute('aria-labelledby','service-location-title');
+   const h=document.createElement('h2');h.id='service-location-title';h.textContent=localidadeCadastrada(config)?`${config.nome} — ${localidadeCadastrada(config)}`:config.nome;local.append(h);
+   if(config.conteudo?.enderecoContato){const endereco=document.createElement('address');endereco.textContent=config.conteudo.enderecoContato;local.append(endereco)}
+   if(config.conteudo?.horarioContato){const horario=document.createElement('p');horario.className='configured-text';horario.textContent=config.conteudo.horarioContato;local.append(horario)}
+   const links=document.createElement('div');links.className='service-location-links';
+   if(config.telefone){const a=document.createElement('a');a.href='tel:'+config.telefone.replace(/[^\d+]/g,'');a.textContent=config.telefone;links.append(a)}
+   const mapa=config.conteudo?.localizacaoUrl|| (config.conteudo?.enderecoContato?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(config.conteudo.enderecoContato):'');
+   try{const u=new URL(mapa);if(['https:','http:'].includes(u.protocol)){const a=document.createElement('a');a.href=u.href;a.textContent=config.conteudo?.localizacaoUrl?'Abrir localização cadastrada ↗':'Ver endereço no Google Maps ↗';a.target='_blank';a.rel='noopener noreferrer';links.append(a)}}catch{}
+   local.append(links);body.append(local);
+ }
+ aplicarSEO(config,{titulo:document.title,descricao:(item?.descricaoCurta||item?.descricao||config.conteudo?.seoDescricao||'').slice(0,160),imagem:item?.imagemUrl,tipo:item?.tipo||tipo,slug:item?(item.slug||item.id):undefined,item});
  iniciarComercial(config);iniciarInteresses(config);direcionarChamadas(config);
-}catch{body.textContent='Não foi possível carregar. Recarregue ou fale com a equipe pelo site.'}
+}catch{body.textContent='Não foi possível carregar. Recarregue ou fale com a equipe pelo site.'}finally{body.setAttribute('aria-busy','false')}

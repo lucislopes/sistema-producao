@@ -27,6 +27,7 @@ export function PreviaSite({ configuracao, conteudo, imagemHomeUrl,ajustesImagen
   if(!publicados.length)avisos.push('Catálogo sem produtos publicados.')
   if(publicados.some(p=>p.slug.startsWith('exemplo-')))avisos.push('Há produtos de exemplo ativos. Revise antes de publicar comercialmente.')
   if(!content.enderecoContato || !content.horarioContato)avisos.push('Endereço ou horário de atendimento ainda não preenchidos em Textos e Imagem.')
+  if(!content.localizacaoUrl?.trim())avisos.push('Link específico do Perfil da Empresa/localização não cadastrado. O site usa a busca pelo endereço; informe o link oficial em Contato para direcionar ao perfil correto.')
   return <section className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
     <h2 className="text-lg font-semibold">Conferência de publicação</h2>
     <details className="border rounded-xl p-4"><summary className="cursor-pointer font-semibold">Conferir sequência das partes</summary><ol className="list-decimal pl-6 mt-3 text-sm space-y-1">{ordenarSecoes(content.ordemSecoes).map(id=><li key={id} className={content.secoesDesativadas?.includes(id)?'text-gray-400':''}>{secoesSite.find(([key])=>key===id)[1]}{content.secoesDesativadas?.includes(id)&&' — desativada'}</li>)}</ol><p className="text-xs text-gray-500 mt-3">Partes sem conteúdo publicado não aparecem no site. A prévia resumida abaixo confere textos e imagens.</p></details>

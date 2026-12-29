@@ -1,5 +1,7 @@
 # Estado consolidado — Ferramad
 
+> Rodada posterior somente na prévia local: [SEO local, desempenho e acessibilidade](site/REVISAO-SEO-LOCAL.md). Ainda depende de revisão/aprovação e não modifica o estado publicado descrito abaixo.
+
 Consolidado após a publicação de `122126a50603`, a ativação das orientações, a aceitação funcional, a manutenção do Ubuntu/Docker, a padronização e os testes TLS, a leitura das regras do firewall e os testes externos IPv6. O usuário confirmou a cópia local do backup posterior à padronização TLS com os oito hashes OK. A inspeção do assistente na VPS foi indireta, pelas saídas e captura do usuário; a checagem adicional do site foi por GET público, sem autenticação ou alteração.
 
 ## Publicado e conferido

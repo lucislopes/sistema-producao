@@ -8,6 +8,7 @@
     "build": "node build.mjs",
     "test": "node --test",
     "test:browser": "node browser-check.mjs",
-    "test:nginx": "node nginx-check.mjs"
+    "test:nginx": "node nginx-check.mjs",
+    "audit:local": "node --experimental-websocket seo-browser-check.mjs"
   }
 }
