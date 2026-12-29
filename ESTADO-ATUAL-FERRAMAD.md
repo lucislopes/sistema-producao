@@ -1,13 +1,11 @@
 # Estado consolidado — Ferramad
 
-> Rodada posterior somente na prévia local: [SEO local, desempenho e acessibilidade](site/REVISAO-SEO-LOCAL.md). Ainda depende de revisão/aprovação e não modifica o estado publicado descrito abaixo.
-
-Consolidado após a publicação de `122126a50603`, a ativação das orientações, a aceitação funcional, a manutenção do Ubuntu/Docker, a padronização e os testes TLS, a leitura das regras do firewall e os testes externos IPv6. O usuário confirmou a cópia local do backup posterior à padronização TLS com os oito hashes OK. A inspeção do assistente na VPS foi indireta, pelas saídas e captura do usuário; a checagem adicional do site foi por GET público, sem autenticação ou alteração.
+A revisão de [SEO local, desempenho e acessibilidade](site/REVISAO-SEO-LOCAL.md) foi publicada no commit `75e7ed2ae6d6` e aprovada pelo usuário após conferência em produção. Este resumo reúne as evidências fornecidas pelo usuário e os testes locais da revisão.
 
 ## Publicado e conferido
 
-- Site: `ferramad-site:122126a50603`.
-- Backend e painel: `ferramad-backend:f1f4052ff40c` e `ferramad-frontend:f1f4052ff40c`.
+- Site: `ferramad-site:75e7ed2ae6d6`.
+- Backend e painel: `ferramad-backend:75e7ed2ae6d6` e `ferramad-frontend:75e7ed2ae6d6`.
 - PostgreSQL: `postgres:16`; volumes originais `sistema-producao_postgres_data` e `sistema-producao_uploads_data` preservados.
 - Aplicações em `127.0.0.1:3333`, `127.0.0.1:5173` e `127.0.0.1:8080`; PostgreSQL sem porta publicada, conforme saídas após publicação e após teste TLS.
 - Conexão do backend como `ferramad_app`, sem os cinco privilégios administrativos conferidos. Senha administrativa separada e arquivos privados preservados.
@@ -18,6 +16,13 @@ Consolidado após a publicação de `122126a50603`, a ativação das orientaçõ
 - Correção permanente do HTTP 403 no build do site; arquivos estáticos legíveis pelo Nginx.
 - Checagem pública adicional: home, index, módulo projeto, sitemap, robots, API e login administrativo com HTTP 200; API com status OK; canonical `https://ferramad.com.br/`.
 - Última consulta pública sem cache: site ativo, política preenchida, lista de interesse e medição ativas, orientações ativas com três textos. Home, módulo projeto, sitemap, robots, API e login administrativo responderam 200; canonical oficial confirmado.
+
+## Publicação da revisão de SEO e interface
+
+- Os metadados dos serviços usam a cidade e a UF do cadastro. As fichas de serviços e de produtos mostram endereço, horários e telefone cadastrados. URLs e atendimento pelo WhatsApp foram preservados.
+- A revisão adicionou compressão de recursos textuais, melhorias de navegação por teclado e banners e promoções estáticos por padrão, com controle manual e opção de rotação.
+- O roteiro concluiu a troca de site, backend e painel e conferiu PostgreSQL, variáveis de ambiente, portas e volumes. A home, o módulo de acessibilidade, sitemap, robots e tela de login retornaram HTTP 200. A API retornou status OK. O usuário conferiu a versão em produção e aprovou.
+- O plano de retorno das imagens anteriores está em `/root/backups/ferramad-publicacao-seo-vxq517bq`. A publicação dispensou migrações e alterações de cadastro.
 
 ## Orientações — ativação concluída
 
@@ -33,7 +38,10 @@ A consulta pública posterior retornou `orientacoesAtivas=true`, `ordemIncluiOri
 - Certificados antigos da Biomadeira preservados, mas sem simulação de renovação nessa rodada.
 - Backup completo anterior: `/root/backups/ferramad-seguranca-20261229T124056Z`, validado na VPS e copiado ao computador com hashes conferidos.
 - Backup pós-manutenção Ubuntu/Docker: `/root/backups/ferramad-seguranca-20261229T140153Z`, validado na VPS e copiado ao computador; o usuário confirmou os oito hashes OK.
-- Backup completo mais recente, posterior à padronização TLS: `/root/backups/ferramad-seguranca-20261229T141731Z`, validado na VPS e copiado ao computador; o usuário confirmou os oito hashes OK.
+- Backup posterior à padronização TLS: `/root/backups/ferramad-seguranca-20261229T141731Z`, validado na VPS e copiado ao computador; o usuário confirmou os oito hashes OK.
+- Backup anterior à publicação de SEO: `/root/backups/ferramad-seguranca-20261229T165325Z`, com os oito arquivos validados na VPS.
+- Backup completo mais recente, pós-publicação: `/root/backups/ferramad-seguranca-20261229T165746Z`, com marcador de conclusão na VPS. O usuário confirmou a cópia para o computador e a conferência dos oito hashes.
+
 - Backup TLS: `/root/backups/ferramad-tls-teste-QrnYNqI3`, validado e copiado com manifesto completo, conforme confirmação do usuário.
 - Teste de restauração isolada foi confirmado anteriormente. As cópias mais recentes foram conferidas por hashes; não foi confirmado um novo ensaio de restauração delas.
 
@@ -77,6 +85,9 @@ Publicação, ativação das orientações, manutenção do Ubuntu/Docker, renov
 2. Confirmar procedimentos de retenção e atendimento a solicitações de dados com a empresa. A política foi aprovada; a operação desses procedimentos não foi auditada.
 3. Manutenção futura: avaliar restrição de origem do SSH com acesso de recuperação; repetir periodicamente restauração isolada e verificações de atualizações, certificados e backups. Nenhuma dessas alterações foi aplicada ou considerada condição para reabrir a aceitação funcional.
 
+4. Confirmar o link oficial do Perfil da Empresa no Google e comparar endereço, telefone e horários. Conferir a indexação e a leitura do sitemap no Search Console.
+5. Validar Safari, aparelhos físicos, leitores de tela e carregamento em rede móvel real. Avaliar uma versão mais leve da logo cadastrada.
+
 A leitura das quatro regras, a padronização TLS e a conferência externa IPv6 deixaram de ser pendências. Cadastrar AAAA é uma decisão posterior de publicação DNS, não uma correção necessária identificada nesta manutenção. Repetir a matriz completa de versões TLS externamente por IPv6 pode ampliar a cobertura dos testes; não foi confirmado nesta rodada.
 
 Não foi identificada uma nova falha operacional nas verificações realizadas. Os itens acima são limites de aceitação e auditoria, e não afirmações de defeito.
@@ -87,4 +98,4 @@ Melhorias editoriais futuras dependem de conteúdo aprovado: fotos de detalhes d
 
 A base da revisão passou 202 testes. A rodada de serviços passou 24 testes do site, oito cenários Chromium, quatro larguras reais, builds estático/Docker e ensaio Nginx da imagem construída. O commit publicado passou na validação automática do GitHub.
 
-`deploy/testar-renovacao-https.sh` foi criado localmente, transferido pelo usuário e executado com sucesso na VPS. O roteiro e a primeira consolidação foram enviados ao GitHub na branch de preparação no commit `73166da`, após autorização explícita para divulgar os registros operacionais. A atualização posterior deste resumo registra TLS, firewall, IPv6 e o backup mais recente; não altera as imagens publicadas. Os arquivos de logo e o script de aplicação de logo que já estavam fora do Git foram preservados e não foram publicados por esta revisão. Os relatórios anteriores registram etapas históricas; este arquivo consolida as confirmações posteriores.
+`deploy/testar-renovacao-https.sh` foi criado localmente, transferido pelo usuário e executado com sucesso na VPS. O roteiro e a primeira consolidação foram enviados ao GitHub na branch de preparação no commit `73166da`, após autorização explícita para divulgar os registros operacionais. A publicação mais recente foi executada pelo usuário a partir do commit `75e7ed2ae6d6`. A presente atualização do resumo foi feita no arquivo local. Os arquivos de logo e o script de aplicação de logo que já estavam fora do Git foram preservados e não foram publicados por esta revisão. Os relatórios anteriores registram etapas históricas; este arquivo consolida as confirmações posteriores.
