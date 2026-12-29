@@ -1,4 +1,5 @@
 export const edicaoSecoesSite={
+ privacidade:{campos:['politicaPrivacidade']},
  banners:{links:[['/empresa/banners','Editar banners']]},
  solucoes:{campos:['chamadaHome','tituloHome','destaqueHome','descricaoHome','botaoHome'],imagens:['imagemHomeUrl']},
  promocoes:{links:[['/empresa/publicacoes','Editar promoções e novidades']]},

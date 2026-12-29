@@ -11,6 +11,7 @@ Executar por etapas na VPS. Não colar as etapas de retorno junto com as de publ
 - Neste procedimento, `--somente-url` preserva o texto de privacidade, inclusive quando vazio; `--alinhar-ordem-publicada` autoriza adicionalmente apenas a ordem da home. A fonte do menu fica em 15 px no computador e 16 px no menu recolhido, sem retomar a quebra de linha.
 - Novas imagens para backend, frontend e site. PostgreSQL, volumes, senhas, dados, integrações, conteúdo cadastrado, `sistemaUrl`, certificados, firewall e os seis overrides atuais preservados. CORS dos domínios já foi corrigido e o usuário confirmou os dois logins.
 - Ferramentas de publicação: conferência de checksums e migração com credencial administrativa temporária montada somente para leitura, backup privado e retorno das imagens mantendo os overrides de segurança.
+- Área da Empresa: login com identidade cadastrada e sem registrar o erro completo no console; navegação agrupada, atalhos autorizados, filtros do catálogo e edição direta de privacidade. Os endpoints e as regras de acesso existentes são preservados. Ver [revisão final](../site/REVISAO-FINAL-ANTES-VPS.md).
 
 ## 1. Registrar configuração atual e atualizar somente o código
 

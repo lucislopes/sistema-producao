@@ -2,10 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validarInteresse,nomeInteresse} from '../src/utils/interesseSite.js';
 import {sitemapSite,metadadosSite} from '../src/utils/seoSite.js';
+import {secoesSite} from '../../site/config.js';
 
 test('indicadores aceitam apenas tipos, origens e IDs limitados',()=>{
  assert.deepEqual(validarInteresse({tipo:'PRODUTO',origem:'catalogo',itemId:'abc-123',email:'não persistir'}),{tipo:'PRODUTO',origem:'catalogo',itemId:'abc-123'});
  for(const v of [null,{}, {tipo:'VENDA',origem:'pagina',itemId:''},{tipo:'PAGINA',origem:'url-com-dados-pessoais',itemId:''},{tipo:'PRODUTO',origem:'catalogo',itemId:'a'.repeat(101)}])assert.throws(()=>validarInteresse(v));
+});
+test('cada seção administrável pode identificar sua origem nos cliques do WhatsApp',()=>{
+ for(const [origem] of secoesSite)assert.deepEqual(validarInteresse({tipo:'PAGINA',origem,itemId:''}),{tipo:'PAGINA',origem,itemId:''});
 });
 test('nome e publicação do indicador são conferidos no cadastro',async()=>{
  let where;const prisma={produtoSite:{findFirst:async q=>{where=q.where;return {nome:'Produto cadastrado'}}}};

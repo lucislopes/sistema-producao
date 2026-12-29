@@ -20,3 +20,8 @@ test('história e contato publicados levam à origem que controla o site',()=>{
  assert.ok(!editorSecao('contato',{CONTATO:{}}).campos.includes('tituloContato'));
  assert.ok(editorSecao('contato',{CONTATO:{}}).campos.includes('enderecoContato'));
 });
+test('privacidade tem edição direta sem virar uma seção reordenável da home',()=>{
+ assert.deepEqual(editorSecao('privacidade').campos,['politicaPrivacidade']);
+ assert.ok(camposConteudo.politicaPrivacidade);
+ assert.ok(!secoesSite.some(([id])=>id==='privacidade'));
+});

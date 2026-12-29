@@ -1,10 +1,12 @@
+import {ArrowUpRight} from 'lucide-react'
 import {useContext,useEffect,useState} from 'react'
 import {Link} from 'react-router-dom'
 import {AuthContext} from '../contexts/AuthContext'
 import {api} from '../services/api'
+import {atalhosEmpresa,podeAcessarArea} from '../utils/navegacaoEmpresa'
 
 const tipos={PRODUTO:'Produtos',SERVICO:'Serviços',PROMOCAO:'Promoções',LISTA:'Listas de interesse',BANNER:'Destaques',PAGINA:'Atendimento geral'}
-const origens={catalogo:'Catálogo',equipamentos:'Máquinas e ferramentas',servicos:'Serviços',banner:'Banner',pagina:'Página',detalhe:'Ficha individual',lista:'Lista de interesse',cortecloud:'Cortecloud','area-cliente':'Área do Cliente',navegacao:'Navegação',contato:'Contato',orcamento:'Iniciar projeto',solucoes:'Apresentação',softwares:'Softwares',sobre:'Institucional',promocoes:'Promoções','como-funciona':'Como funciona','preparar-projeto':'Orientações'}
+const origens={catalogo:'Catálogo',equipamentos:'Máquinas e ferramentas',servicos:'Serviços',banner:'Banner',banners:'Banners',pagina:'Página',detalhe:'Ficha individual',lista:'Lista de interesse',cortecloud:'Cortecloud','area-cliente':'Área do Cliente','consultar-pedido':'Consulta de pedido',navegacao:'Navegação',contato:'Contato',orcamento:'Iniciar projeto',solucoes:'Apresentação',softwares:'Softwares',sobre:'Institucional',promocoes:'Promoções',publicos:'Públicos atendidos',beneficios:'Benefícios',marcas:'Marcas','como-funciona':'Como funciona','preparar-projeto':'Orientações'}
 const numero=valor=>Number(valor||0).toLocaleString('pt-BR')
 
 export function SiteDashboard({relatorios=false}) {
@@ -44,6 +46,7 @@ export function SiteDashboard({relatorios=false}) {
   const filtrados=itens.filter(i=>(!filtroTipo||i.tipo===filtroTipo)&&(!filtroOrigem||i.origem===filtroOrigem))
 
   return <div className="space-y-6">
+    {!relatorios&&<section aria-labelledby="gerenciar-site-titulo"><h1 id="gerenciar-site-titulo" className="text-2xl font-bold">Gerenciar site</h1><p className="mt-2 text-sm text-slate-600">Escolha o que deseja atualizar. Os acessos abaixo seguem suas permissões.</p><div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{atalhosEmpresa.filter(a=>podeAcessarArea(usuario,a.permissao)).map(a=><Link key={a.path} to={'/empresa/'+a.path} className="group rounded-2xl border border-stone-200 bg-white p-4 transition-colors hover:border-emerald-400 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-700"><span className="flex items-start justify-between gap-3 font-semibold text-emerald-950">{a.label}<ArrowUpRight aria-hidden="true" size={18} className="shrink-0"/></span><span className="mt-2 block text-sm leading-relaxed text-slate-600">{a.descricao}</span></Link>)}</div></section>}
     <header>
       <h2 className="text-2xl font-bold">{relatorios?'Relatórios de interesse no WhatsApp':'Interesse no WhatsApp'}</h2>
       <p className="mt-2 text-gray-600">Acompanhe os cliques por produto, serviço, promoção e origem do contato.</p>
@@ -57,7 +60,7 @@ export function SiteDashboard({relatorios=false}) {
       <section aria-label="Indicadores de cliques no WhatsApp" className="space-y-4">
         <p className="text-sm text-gray-600">Cliques indicam interesse. Não confirmam conversa, orçamento, pedido ou venda; repetições e bloqueadores afetam as contagens.</p>
         {erroInteresses?<p role="alert">{erroInteresses}</p>:!interesses?<p role="status">Carregando cliques…</p>:<>
-          {!interesses.ativo&&<p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4">A medição está desativada em Textos e imagens. Os contadores anteriores são preservados.</p>}
+          {!interesses.ativo&&<p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4">A medição está desativada. Os contadores anteriores são preservados. {podeAcessarArea(usuario,'CONTEUDO')&&<Link className="font-semibold underline" to="/empresa/conteudo?secao=privacidade">Configurar WhatsApp e privacidade</Link>}</p>}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[['Todos os cliques exibidos',soma()],['Produtos',soma('PRODUTO')],['Serviços',soma('SERVICO')],['Promoções',soma('PROMOCAO')]].map(([titulo,valor])=><article key={titulo} className="rounded-xl border border-emerald-100 bg-white p-5 shadow-sm"><p className="text-gray-600">{titulo}</p><strong className="mt-2 block text-3xl text-emerald-900">{numero(valor)}</strong></article>)}
           </div>
@@ -68,6 +71,7 @@ export function SiteDashboard({relatorios=false}) {
           </section>
           <section className="rounded-xl border bg-white p-5">
             <h3 className="text-lg font-bold">Produtos, serviços e promoções consultados</h3>
+            <p className="mt-2 text-xs text-gray-500">Os filtros abaixo afetam a tabela. Os cartões continuam mostrando o período selecionado.</p>
             <div className="my-4 flex flex-wrap gap-4">
               <label className="text-sm">Tipo<select className="mt-1 block rounded-lg border p-2" value={filtroTipo} onChange={e=>setFiltroTipo(e.target.value)}><option value="">Todos os tipos</option>{Object.entries(tipos).map(([tipo,nome])=><option key={tipo} value={tipo}>{nome}</option>)}</select></label>
               <label className="text-sm">Origem<select className="mt-1 block rounded-lg border p-2" value={filtroOrigem} onChange={e=>setFiltroOrigem(e.target.value)}><option value="">Todas as origens</option>{porOrigem.map(([origem])=><option key={origem} value={origem}>{origens[origem]||origem}</option>)}</select></label>

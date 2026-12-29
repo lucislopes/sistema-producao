@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useContext,useEffect, useState } from 'react'
+import {AuthContext} from '../contexts/AuthContext'
+import {podeAcessarArea} from '../utils/navegacaoEmpresa'
 import { api } from '../services/api'
 import { Link } from 'react-router-dom'
 import { resolverConteudo,estiloImagem } from '../../../site/config.js'
 import { imagemCatalogo } from '../../../site/imagensCatalogo.js'
 import {secoesSite,ordenarSecoes} from '../../../site/config.js'
 export function PreviaSite({ configuracao, conteudo, imagemHomeUrl,ajustesImagens }) {
+  const {usuario}=useContext(AuthContext)
   const [base,setBase]=useState(null),[produtos,setProdutos]=useState([]),[paginas,setPaginas]=useState([]),[erro,setErro]=useState('')
   useEffect(()=>{
     let ativo=true
@@ -18,7 +21,9 @@ export function PreviaSite({ configuracao, conteudo, imagemHomeUrl,ajustesImagen
   const avisos=[]
   if(!config.ativo)avisos.push('Site desativado: o conteúdo salvo ainda não está disponível ao público.')
   if(!config.logoUrl)avisos.push('Logo não cadastrada. O site mostrará o nome da empresa.')
-  if(!config.whatsapp)avisos.push('WhatsApp não cadastrado: orçamento ficará na opção de copiar.')
+  if(!config.whatsapp)avisos.push('WhatsApp oficial não cadastrado: os botões comerciais ficarão indisponíveis. Preencha o contato antes de divulgar o site.')
+  if(!config.siteUrl)avisos.push('Endereço público do site não informado. Confira em Identidade e contatos para habilitar o sitemap e os links oficiais.')
+  if(!content.politicaPrivacidade?.trim())avisos.push('Texto próprio de privacidade ainda não preenchido. Revise em WhatsApp e privacidade.')
   if(!publicados.length)avisos.push('Catálogo sem produtos publicados.')
   if(publicados.some(p=>p.slug.startsWith('exemplo-')))avisos.push('Há produtos de exemplo ativos. Revise antes de publicar comercialmente.')
   if(!content.enderecoContato || !content.horarioContato)avisos.push('Endereço ou horário de atendimento ainda não preenchidos em Textos e Imagem.')
@@ -36,6 +41,6 @@ export function PreviaSite({ configuracao, conteudo, imagemHomeUrl,ajustesImagen
       </div>
       <div className="p-5 space-y-3"><h3 className="font-semibold">{content.tituloSobre}</h3>{content.imagemSobreUrl&&<img src={content.imagemSobreUrl} style={estiloImagem(config.ajustesImagens?.imagemSobreUrl,'cover')} alt="Sobre a empresa" className="max-h-64 object-contain"/>}<p className="whitespace-pre-line">{content.textoSobre}</p><p className="whitespace-pre-line">{content.textoSobreComplemento}</p><h3 className="font-semibold">Catálogo: {publicados.length} produtos publicados</h3><div className="grid grid-cols-2 md:grid-cols-3 gap-3">{publicados.slice(0,6).map(p=><div key={p.id} className="border rounded-lg p-3">{imagemCatalogo(p)&&<img src={imagemCatalogo(p)} style={estiloImagem(p.ajusteImagem)} alt={p.nome} className="h-24 w-full object-contain"/>}<p className="text-sm mt-2">{p.nome}</p></div>)}</div><h3 className="font-semibold">{content.tituloContato}</h3><p className="whitespace-pre-line">{content.textoContato}</p>{content.imagemAtendimentoUrl&&<img src={content.imagemAtendimentoUrl} style={estiloImagem(config.ajustesImagens?.imagemAtendimentoUrl,'cover')} alt="Atendimento" className="max-h-64 object-contain"/>}<p className="text-sm whitespace-pre-line">{content.enderecoContato}<br/>{content.horarioContato}<br/>{content.orientacoesRetirada}</p></div>
     </details>
-    <Link to="/site/conteudo" className="text-sm text-blue-700 underline">Editar textos e contatos comerciais</Link>
+    {podeAcessarArea(usuario,'CONTEUDO')&&<div className="flex flex-wrap gap-4"><Link to="/empresa/conteudo?secao=contato" className="text-sm text-blue-700 underline">Editar endereço e horários</Link><Link to="/empresa/conteudo?secao=privacidade" className="text-sm text-blue-700 underline">Revisar WhatsApp e privacidade</Link></div>}
   </section>
 }

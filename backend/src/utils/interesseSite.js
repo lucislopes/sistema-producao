@@ -1,5 +1,5 @@
 import {conteudoEfetivo} from './siteTextos.js';
-const origens=['catalogo','equipamentos','servicos','banner','pagina','detalhe','lista','cortecloud','area-cliente','navegacao','contato','orcamento','solucoes','softwares','sobre','promocoes','como-funciona','preparar-projeto'];
+const origens=['catalogo','equipamentos','servicos','banner','banners','pagina','detalhe','lista','cortecloud','area-cliente','consultar-pedido','navegacao','contato','orcamento','solucoes','softwares','sobre','promocoes','publicos','beneficios','marcas','como-funciona','preparar-projeto'];
 export function validarInteresse(body={}) {
   if(!body||!['PRODUTO','SERVICO','PROMOCAO','BANNER','PAGINA','LISTA'].includes(body.tipo)||!origens.includes(body.origem)||typeof body.itemId!=='string'||body.itemId.length>100||!/^[\w-]*$/.test(body.itemId))throw Object.assign(new Error('Indicador inválido.'),{status:400});
   return {tipo:body.tipo,origem:body.origem,itemId:body.itemId};
