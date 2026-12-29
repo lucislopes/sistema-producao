@@ -33,7 +33,7 @@ Nada desta rodada foi aplicado na VPS. As configurações de segurança que o us
 
 ## O que ainda exige decisão ou informação da empresa
 
-1. Revisar e aprovar o texto próprio de privacidade. A publicação proposta preserva o texto atual, inclusive vazio; não declara conformidade legal automaticamente.
+1. Texto de privacidade aprovado pelo usuário. O roteiro foi atualizado para preencher somente o campo vazio com `deploy/privacidade-ferramad.txt`; preserva qualquer texto já cadastrado e não declara conformidade legal automaticamente.
 2. Completar somente os preços, fotos, especificações, aplicações, benefícios e condições efetivamente aprovados. Campo ausente não autoriza deduzir disponibilidade ou prazo.
 3. Definir no painel se a medição e a lista devem ficar ativas em produção. As opções locais de teste continuam separadas.
 4. Após a publicação, conferir login, imagens, catálogo, Área do Cliente, mensagens de WhatsApp, canonical/sitemap e contadores reais, mantendo as restrições de portas e os mesmos volumes.

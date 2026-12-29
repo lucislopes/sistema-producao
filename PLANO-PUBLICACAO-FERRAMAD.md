@@ -35,7 +35,7 @@ Proposta de configuração em [deploy/ferramad-proposta.json](deploy/ferramad-pr
 1. Corrigir `siteUrl` de `.com` para `.com.br`.
    Preservar também a sequência visual da home que o usuário confirmou como correta na produção. A ordem salva atualmente difere da visual porque o JavaScript antigo antepõe seções. O alinhamento explícito `--alinhar-ordem-publicada` compara o cadastro com o snapshot conferido e grava a ordem efetiva sem alterar as seções desativadas. A home nova continua obedecendo ao painel, sem prefixo fixo.
 2. Acrescentar `https://ferramad.com.br`, `https://www.ferramad.com.br` e `https://sistema.ferramad.com.br` a `CORS_ORIGINS`, mantendo todas as origens existentes. Não substituir a lista por um exemplo ou substituir o `.env` inteiro.
-3. Nesta publicação, usar `--somente-url` e preservar o texto de privacidade atual, inclusive vazio. O texto em [deploy/privacidade-ferramad.txt](deploy/privacidade-ferramad.txt) permanece para revisão separada; o modo completo antigo só preenche campo vazio e exige aprovação desse texto.
+3. O usuário aprovou o texto em [deploy/privacidade-ferramad.txt](deploy/privacidade-ferramad.txt). Nesta publicação, preencher somente a política vazia com esse texto, preservando qualquer política já cadastrada. O procedimento atual não usa `--somente-url`.
 4. Preservar `sistemaUrl`, contatos, identidade, horários, redes, conteúdo, opções da lista e da medição, `JWT_SECRET`, `DATABASE_URL`, configurações de integrações e demais variáveis existentes. As opções locais não serão copiadas automaticamente para produção.
 
 Não transferir banco local, cliques de teste, senhas, clientes, pedidos, preços ou disponibilidade. Os contadores de teste existentes no computador não são dados da VPS.
@@ -75,7 +75,7 @@ Esta sequência exige revisão dos arquivos Compose e nomes reais encontrados ac
 4. Consultar `prisma migrate status` com a imagem nova e uma conexão administrativa temporária. A conta normal do backend não deve executar DDL. Comparar também checksums antigos e revisar a única migração adicional encontrada pelos nomes: `20261228010000_interesse_whatsapp`. Após backup e aprovação da publicação, aplicar com `prisma migrate deploy`; a senha não deve aparecer em argumentos, saída ou histórico. Preservar a propriedade das tabelas e os privilégios padrão que permitem acesso a `ferramad_app`.
 5. Conferir o CORS efetivo após a correção do login. Manter o override de CORS em todos os comandos futuros. Verificar que a tabela nova permite as operações necessárias a `ferramad_app` sem conceder privilégios administrativos.
 
-6. Executar primeiro a simulação com `--somente-url --alinhar-ordem-publicada`. Depois de comparar a saída com esta proposta, usar a mesma chamada com `--aplicar`, mantendo as duas opções. Ela altera somente `siteUrl` e, se necessário, a ordem cadastrada para preservar a sequência visual atual; não preenche privacidade, não inicializa tabelas, não importa conteúdo e não ativa opções por conta própria.
+6. Executar primeiro a simulação com `--alinhar-ordem-publicada`. Depois de comparar a saída com esta proposta, usar a mesma chamada com `--aplicar`. Ela corrige `siteUrl`, preenche somente a privacidade vazia com o texto aprovado e, se necessário, alinha a ordem cadastrada para preservar a sequência visual atual; não inicializa tabelas, não importa conteúdo e não ativa opções por conta própria.
 
 Usar o serviço backend com **todos** os arquivos e ambientes descritos acima, a imagem nova e `deploy` montado somente para leitura. A chamada interna é `node scripts/prepararConfiguracaoSite.js /proposta/ferramad-proposta.json`; sem `--aplicar`, apenas informa as mudanças. Não usar o serviço com sua imagem antiga, que ainda não contém esse script.
 
@@ -120,7 +120,7 @@ Nenhum teste de preparação publicou a aplicação ou gravou dados na VPS.
 
 ## Ajuste visual solicitado antes da publicação
 
-A comparação em Chromium confirmou que o tema antigo força a abertura da página em banners, serviços, catálogo, softwares, Cortecloud e acesso aos pedidos; o cadastro tinha outra sequência. A prévia local foi alinhada à ordem visual publicada, mantendo as seções desativadas e os demais campos. A publicação deve usar `--alinhar-ordem-publicada` junto com `--somente-url`, conforme o roteiro atual, para preservar essa apresentação também com o tema novo e manter futuras alterações administráveis pelo painel.
+A comparação em Chromium confirmou que o tema antigo força a abertura da página em banners, serviços, catálogo, softwares, Cortecloud e acesso aos pedidos; o cadastro tinha outra sequência. A prévia local foi alinhada à ordem visual publicada, mantendo as seções desativadas e os demais campos. A publicação deve usar `--alinhar-ordem-publicada` conforme o roteiro atual, para preservar essa apresentação também com o tema novo e manter futuras alterações administráveis pelo painel.
 
 O menu passou de 13 para 15 px no computador e 16 px no menu recolhido; o botão do cabeçalho ficou em 14 px. Em larguras intermediárias de computador o cabeçalho omite o bloco duplicado do telefone para acomodar a navegação maior, mantendo a marca e a chamada de WhatsApp.
 
@@ -133,3 +133,8 @@ A [conferência dos doze pedidos iniciais](site/REVISAO-FINAL-ANTES-VPS.md) regi
 Os indicadores agora aceitam todas as origens das seções administráveis da home, sem aceitar origens arbitrárias nem alterar limites, privacidade ou interpretação de cliques. Nenhuma migração adicional é necessária para esta rodada; a única migração da publicação continua sendo a tabela de indicadores.
 
 Validação atual: **202 testes aprovados** (163 backend com banco local, 17 painel, 22 site), build de produção do painel com API `/api`, lint dos componentes alterados sem erros e build Docker local do frontend. Quatro cenários do painel em Chromium (1440, 1024, 390 e 320 px) conferiram autenticação fictícia, ausência de senha nos logs, atalhos, abertura do histórico sob demanda, filtros combinados, sugestão de URL, privacidade, salvamentos, permissões e ausência de transbordamento. A API do ensaio é isolada, com requisições externas bloqueadas; nenhuma senha ou sessão do usuário foi usada. Os sete cenários públicos de navegador também foram conferidos novamente. Os dados reais e as configurações da VPS não foram alterados.
+
+
+## Aprovação de conteúdo e chamada do cabeçalho
+
+O usuário aprovou o texto de privacidade em `deploy/privacidade-ferramad.txt`. O roteiro de publicação agora permite preencher somente a política vazia, preservando texto existente e demais configurações. Nenhuma gravação foi feita na VPS. O cabeçalho da home e das páginas internas usa **Iniciar Meu Projeto**, mantendo o destino WhatsApp, a mensagem de origem e os indicadores.

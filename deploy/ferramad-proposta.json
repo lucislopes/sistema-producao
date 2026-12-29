@@ -6,7 +6,7 @@
   "configuracaoProposta": {
     "siteUrl": "https://ferramad.com.br/",
     "politicaPrivacidadeArquivo": "privacidade-ferramad.txt",
-    "regraPoliticaPrivacidade": "preencher somente se vazia; preservar texto existente",
+    "regraPoliticaPrivacidade": "texto aprovado pelo usuário; preencher somente se vazia; preservar texto existente",
     "ordemSecoesPublicada": {
       "antes": ["banners", "softwares", "servicos", "solucoes", "promocoes", "publicos", "beneficios", "marcas", "catalogo", "equipamentos", "preparar-projeto", "como-funciona", "sobre", "orcamento", "consultar-pedido", "area-cliente", "contato"],
       "depois": ["banners", "servicos", "catalogo", "softwares", "orcamento", "consultar-pedido", "area-cliente", "solucoes", "promocoes", "publicos", "beneficios", "marcas", "equipamentos", "preparar-projeto", "como-funciona", "sobre", "contato"]
