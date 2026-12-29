@@ -147,3 +147,8 @@ O usuário publicou `f1f4052ff40c` e apresentou API/sitemap/robots OK, portas em
 Foi reproduzido localmente o HTTP 403 com arquivos de origem 600 e diretórios 700. O Dockerfile agora normaliza somente os arquivos públicos da imagem para arquivos 644 e diretórios 755. O teste Nginx passou a aceitar `SITE_IMAGE` para conferir o conteúdo real da imagem, sem sobrepor os arquivos com bind mount, e a exigir HTTP 200 na home, index, CSS e JS. O ensaio com permissões restritas falhou com 403 na imagem anterior e passou com a correção, incluindo SSI, parâmetros, fallback e proxies. Isso valida a causa reproduzida; a confirmação na VPS depende da resposta após o ajuste.
 
 Recuperação e atualização apenas do serviço site em [deploy/CORRIGIR-403-SITE.md](deploy/CORRIGIR-403-SITE.md). Nenhuma alteração em banco, uploads, segredos, autenticação ou portas faz parte dessa correção. Não repetir migrações para corrigir arquivos estáticos.
+
+
+## Serviços, orientações e privacidade — aprovação da prévia
+
+O usuário aprovou a rodada descrita em [REVISAO-PREVIA-SERVICOS.md](site/REVISAO-PREVIA-SERVICOS.md). A atualização usa somente conteúdo cadastrado, mantém o WhatsApp e não acrescenta tabelas ou migrações. O [roteiro específico](deploy/PUBLICAR-SERVICOS-PRIVACIDADE.md) atualiza exclusivamente a imagem do site, mantendo os sete Compose e as imagens atuais do backend/painel. A seção de orientações será ativada pelo painel existente em produção, preservando ordem e demais opções, sem copiar a base local. A aprovação não significa que o assistente tenha publicado ou acessado a VPS.

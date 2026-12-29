@@ -75,3 +75,18 @@
 .offer-actions a:focus-visible{outline:3px solid var(--accent,#ffbd16);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.offer-actions a{transition:none;transform:none}}
 .offer-gallery{position:relative;width:100%;overflow:hidden;border-radius:16px;background:#edf1ed;touch-action:pan-y}.marketing-card .offer-gallery>img{width:100%;height:320px;object-fit:contain;margin:0;border-radius:0;background:#edf1ed}.offer-gallery-controls{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#084f2b;color:#fff;gap:12px}.offer-gallery-controls[hidden]{display:none}.offer-gallery-controls button{border:1px solid #ffffff55;background:#ffffff15;color:#fff;border-radius:50%;height:42px;width:42px;font-size:26px;cursor:pointer}.offer-gallery-controls button:focus-visible{outline:3px solid #ffbd16;outline-offset:2px}.offer-gallery-controls span{font-size:13px;font-weight:700}@media(max-width:600px){.marketing-card .offer-gallery>img{height:300px}}
+
+
+/* Política perto do documento; diálogo nativo preserva campos e foco. */
+.field-privacy{margin:-4px 0 18px;font-size:.85rem;line-height:1.6}
+.field-privacy a{display:inline-block;color:var(--primary);text-decoration:underline;text-underline-offset:3px;padding:6px 0;min-height:32px}
+.privacy-dialog{color:#183e2c;background:#fff;border:1px solid #d2dfd4;border-radius:20px;padding:clamp(20px,4vw,36px);width:min(760px,calc(100vw - 32px));max-height:85vh;max-height:85dvh;box-sizing:border-box;box-shadow:0 24px 80px #001e1840}
+.privacy-dialog::backdrop{background:#092a20a8}
+.privacy-dialog h2{font-family:inherit;font-size:1.4rem;line-height:1.4;margin:0 0 22px}
+.privacy-dialog p{white-space:pre-line;overflow-wrap:anywhere;font-size:1rem;line-height:1.75;margin:0 0 24px}
+.privacy-dialog .button{font:inherit;max-width:100%;white-space:normal;min-height:44px}
+.privacy-dialog a:focus-visible,.privacy-dialog button:focus-visible,.field-privacy a:focus-visible{outline:3px solid #d88400;outline-offset:4px}
+.activation-card>.privacy-note{border-top:1px solid #cbd8ce;padding-top:20px;margin-top:28px;color:var(--primary);line-height:1.7}
+.activation-card>.privacy-note summary{cursor:pointer}.activation-card>.privacy-note .configured-text{white-space:pre-line}
+
+.privacy-dialog .privacy-dialog-close{position:sticky;top:0;z-index:1;display:block;margin:0 0 18px auto;box-shadow:0 4px 14px #143c2520}

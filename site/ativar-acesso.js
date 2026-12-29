@@ -1,3 +1,4 @@
+import {mostrarPrivacidade} from './comercial.js';
 const form=document.querySelector('#activation-form'),message=document.querySelector('#activation-message');
 const convite=location.hash.slice(1);
 history.replaceState(null,'',location.pathname);
@@ -19,6 +20,6 @@ if(!/^[a-f0-9]{64}$/.test(convite)){
 }
 // A identidade não bloqueia a abertura do formulário.
 fetch('/api/public/configuracao',{signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).then(config=>{
- if(!config)return;document.querySelector('#activation-company').textContent=config.nome||'Área do Cliente';
+ if(!config)return;document.querySelector('#activation-company').textContent=config.nome||'Área do Cliente';mostrarPrivacidade(config);
  if(/^#[0-9a-f]{6}$/i.test(config.corPrimaria))document.documentElement.style.setProperty('--primary',config.corPrimaria);
 }).catch(()=>{});

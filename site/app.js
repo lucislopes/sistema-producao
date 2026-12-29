@@ -5,6 +5,7 @@ import {aplicarOrdemSecoes,aplicarVisibilidadeSecoes} from './config.js';
 import {botaoWhatsApp,direcionarChamadas,iniciarComercial,paginaItem} from './comercial.js';
 import {botaoInteresse,iniciarInteresses} from './interesses.js';
 import {mostrarRedes} from './redes.js';
+import {montarOrientacoesProjeto} from './projeto.js';
 import {montarCarrossel,carregarMarketing} from './marketing.js';
 import { company, products as produtosDemonstracao, configurationUrl } from './config.js';
 
@@ -217,6 +218,10 @@ async function carregarIdentidade() {
   if (content.seoDescricao) { document.querySelector('[name="description"]').content = content.seoDescricao; document.querySelector('[property="og:description"]').content = content.seoDescricao; }
 }
 await carregarIdentidade();
+const secaoOrientacoes=document.querySelector('#preparar-projeto');
+const orientacoes=liveSettings&&montarOrientacoesProjeto(liveSettings);
+if(orientacoes){secaoOrientacoes.replaceChildren(orientacoes);secaoOrientacoes.classList.add('project-preparation');}
+else secaoOrientacoes.hidden=true;
 if(liveSettings)aplicarSEO(liveSettings,{descricao:liveSettings.conteudo?.seoDescricao||document.querySelector('[name=description]').content,imagem:liveSettings.imagemHomeUrl});
 async function carregarCatalogo() {
   if (!liveSettings) return;
@@ -342,7 +347,7 @@ document.querySelectorAll('#navigation a').forEach(link => link.addEventListener
 for(const [indice,article] of [...document.querySelectorAll('.service-list article')].entries()){
  if(article.hidden)continue;
  const nome=article.querySelector('h3')?.textContent;
- if(nome)article.querySelector('div')?.append(botaoWhatsApp(liveSettings||company,{tipo:'SERVICO',id:article.dataset.serviceId||`servico${indice+1}`,nome,origem:'servicos'}));
+ if(nome)(article.querySelector('.service-card-actions')||article.querySelector('div'))?.append(botaoWhatsApp(liveSettings||company,{tipo:'SERVICO',id:article.dataset.serviceId||`servico${indice+1}`,nome,origem:'servicos'}));
 }
 iniciarAreaCliente(data=>{
  const a=botaoWhatsApp(liveSettings||company,{tipo:'PAGINA',nome:`Consultar novamente o pedido ${data.numero}`,origem:'area-cliente'},'Conversar sobre este pedido no WhatsApp ↗');
@@ -355,6 +360,11 @@ document.querySelectorAll('[data-equipment]').forEach(button=>button.addEventLis
 iniciarComercial(liveSettings||company);iniciarInteresses(liveSettings||company);direcionarChamadas(liveSettings||company);
 const corte=document.querySelector('#cortecloud-contact');
 if(corte)corte.append(botaoWhatsApp(liveSettings||company,{tipo:'PAGINA',nome:'Solicitar acesso ao Cortecloud',origem:'cortecloud'},'Pedir acesso ao Cortecloud no WhatsApp ↗'),botaoWhatsApp(liveSettings||company,{tipo:'PAGINA',nome:'Conferir meu projeto pronto no Cortecloud',origem:'cortecloud'},'Conversar sobre meu projeto pronto ↗'));
+
+if(orientacoes&&!liveSettings?.conteudo?.secoesDesativadas?.includes('preparar-projeto')){
+ const link=document.createElement('a');link.href='#preparar-projeto';link.className='text-link project-guidance-link';link.textContent='Como preparar e enviar meu projeto →';
+ document.querySelector('#cortecloud-contact').append(link);
+}
 
 const trackingForm = document.querySelector('#tracking-form');
 const trackingResult = document.querySelector('#tracking-result');

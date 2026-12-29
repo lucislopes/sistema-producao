@@ -3,7 +3,8 @@ import {iniciarInteresses,botaoInteresse} from './interesses.js';
 import {aplicarSEO} from './seo.js';
 import {paginasPublicadas,aplicarAjusteImagem,aplicarTamanhosSite} from './config.js';
 import {mostrarRedes} from './redes.js';
-import {card,ajustarImagemServico} from './marketing.js';
+import {card,galeriaPromocao,ajustarImagemServico} from './marketing.js';
+import {montarOrientacoesProjeto} from './projeto.js';
 async function listarProdutos(itens,config){
  const controles=document.createElement('div');controles.className='catalog-page-filters';
  const label=document.createElement('label');label.textContent='Buscar produtos';const busca=document.createElement('input');busca.type='search';busca.placeholder='Nome, marca ou especificação';label.append(busca);controles.append(label);
@@ -24,6 +25,17 @@ try{const config=await fetch('/api/public/configuracao',{cache:'no-store'}).then
  if(slug&&fonte!=='paginas')itens=itens.filter(i=>(i.slug||i.id)===slug);
  titulo.textContent=(slug||(['HISTORIA','CONTATO','LOCALIZACAO'].includes(tipo)&&itens.length===1))&&itens[0]?itens[0].titulo:({PRODUTO:'Produtos',SERVICO:'Central de serviços',MARCA:'Marcas',HISTORIA:'Nossa história',CONTATO:'Contato',LOCALIZACAO:'Localização',PROMOCAO:'Promoções e novidades'}[tipo]||'Conheça nossas soluções');document.querySelector('#page-breadcrumb-current').textContent=titulo.textContent;document.title=`${titulo.textContent} — ${config.nome}`;body.replaceChildren();
  if(fonte==='produtos'&&!slug&&itens.length){await listarProdutos(itens,config)}
+ else if(slug&&itens[0]?.tipo==='SERVICO'){
+   const i=itens[0],ficha=document.createElement('article');ficha.className='service-detail';
+   if(i.galeria?.length)ficha.append(galeriaPromocao(i));
+   else if(i.imagemUrl){
+     const foto=document.createElement('a');foto.href=i.imagemUrl;foto.target='_blank';foto.rel='noopener noreferrer';foto.className='service-detail-photo';foto.setAttribute('aria-label','Ampliar foto de '+i.titulo+' (abre em nova aba)');
+     const img=document.createElement('img');img.className='page-photo';ajustarImagemServico(img);aplicarAjusteImagem(img,i.ajusteImagem);img.src=i.imagemUrl;img.alt=i.titulo;img.decoding='async';foto.append(img);ficha.append(foto);
+   }
+   const copy=document.createElement('div');copy.className='service-detail-copy';
+   if(i.descricao){const p=document.createElement('p');p.className='page-description';p.textContent=i.descricao;copy.append(p);}
+   const actions=document.createElement('div');actions.className='service-detail-actions';copy.append(actions);ficha.append(copy);body.append(ficha);
+ }
  else if((slug||(['HISTORIA','CONTATO','LOCALIZACAO'].includes(tipo)&&itens.length===1))&&itens[0]){const i=itens[0];if(i.imagemUrl){const img=document.createElement('img');img.className='page-photo';if(i.tipo==='SERVICO')ajustarImagemServico(img);aplicarAjusteImagem(img,i.ajusteImagem);img.src=i.imagemUrl;img.alt=i.titulo;body.append(img)}const p=document.createElement('p');p.className='page-description';p.textContent=i.descricao;body.append(p);if(i.link&&/^https?:\/\//i.test(i.link)){const a=document.createElement('a');a.href=i.link;const externo=new URL(i.link,location.href).origin!==location.origin;a.textContent=externo?'Visitar site oficial ↗':'Saiba mais';a.className='button';a.rel='noopener noreferrer';if(externo){a.target='_blank';a.setAttribute('aria-label','Visitar site oficial de '+i.titulo+' (abre em nova aba)')}body.append(a)}document.querySelector('[name="description"]').content=i.descricao.slice(0,160)}
  else if(itens.length){const grid=document.createElement('div');grid.className='marketing-grid';itens.forEach(i=>grid.append(card(i,config)));body.append(grid)}
  else{const c=config.conteudo||{},text={HISTORIA:c.textoSobre,CONTATO:[config.telefone,config.email,c.enderecoContato,c.horarioContato].filter(Boolean).join('\n'),LOCALIZACAO:c.enderecoContato}[tipo];const p=document.createElement('p');p.className='page-description';p.textContent=text||'Converse com nossa equipe para conhecer as opções disponíveis.';body.append(p)}
@@ -35,14 +47,23 @@ try{const config=await fetch('/api/public/configuracao',{cache:'no-store'}).then
    for(const [label,value]of [['Marca',item.marca],['Condição',item.condicao],['Especificações técnicas',item.especificacao],['Preço anunciado',item.preco!=null?Number(item.preco).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):null]]){if(value){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;specs.append(dt,dd)}}body.append(specs);
    const note=document.createElement('p');note.textContent='Consulte disponibilidade e condições com a equipe.';body.append(note);
  }
- if(item){const tipoItem=item.tipo||tipo;body.append(botaoWhatsApp(config,{tipo:['PRODUTO','SERVICO','PROMOCAO'].includes(tipoItem)?tipoItem:'PAGINA',id:tipoItem==='PUBLICACAO'?undefined:item.id,nome:item.titulo,origem:'detalhe'}),botaoInteresse({id:item.id,nome:item.titulo,tipo:tipoItem},config));}
+ if(item){const tipoItem=item.tipo||tipo;(body.querySelector('.service-detail-actions')||body).append(botaoWhatsApp(config,{tipo:['PRODUTO','SERVICO','PROMOCAO'].includes(tipoItem)?tipoItem:'PAGINA',id:tipoItem==='PUBLICACAO'?undefined:item.id,nome:item.titulo,origem:'detalhe'}),botaoInteresse({id:item.id,nome:item.titulo,tipo:tipoItem},config));}
  if(item&&fonte==='produtos'){
    const relacionados=dados.filter(p=>p.id!==item.id&&p.categoriaId&&p.categoriaId===item.categoriaId).slice(0,3);
    if(relacionados.length){const h=document.createElement('h2');h.textContent='Explore também nesta categoria';body.append(h);const grid=document.createElement('div');grid.className='marketing-grid';relacionados.forEach(p=>grid.append(card({...p,titulo:p.nome},config)));body.append(grid)}
    const resp=await fetch('/api/public/paginas',{cache:'no-store'});if(resp.ok){const servicos=(await resp.json()).filter(p=>p.tipo==='SERVICO').slice(0,3);if(servicos.length){const h=document.createElement('h2');h.textContent='Conheça os serviços e consulte a compatibilidade';body.append(h);const grid=document.createElement('div');grid.className='marketing-grid';servicos.forEach(p=>grid.append(card(p,config)));body.append(grid)}}
  }
- if(item&&tipo==='SERVICO'){
-   const h=document.createElement('h2');h.textContent='Prepare sua consulta';const p=document.createElement('p');p.textContent='Informe sua aplicação e envie medidas, materiais e referências na conversa. A equipe confirmará a possibilidade de execução e as condições para o seu projeto.';body.append(h,p);
+ if(item?.tipo==='SERVICO'){
+   const guia=montarOrientacoesProjeto(config,{tipo:'SERVICO',id:item.id,nome:item.titulo,origem:'detalhe'},3);
+   if(guia){
+     const detalhes=document.createElement('details');detalhes.className='service-project-guide';detalhes.id='orientacoes-projeto';
+     const resumo=document.createElement('summary');resumo.textContent='Como preparar e enviar seu projeto';detalhes.append(resumo,guia);body.append(detalhes);
+     const atalho=document.createElement('a');atalho.href='#orientacoes-projeto';atalho.className='text-link';atalho.textContent=resumo.textContent+' →';
+     atalho.addEventListener('click',()=>{detalhes.open=true;});body.querySelector('.service-detail-actions').append(atalho);
+     if(location.hash==='#orientacoes-projeto')detalhes.open=true;
+   }
+   const outros=dados.filter(p=>p.tipo==='SERVICO'&&p.id!==item.id).slice(0,3);
+   if(outros.length){const h=document.createElement('h2');h.textContent='Conheça também';const grid=document.createElement('div');grid.className='marketing-grid';outros.forEach(p=>grid.append(card(p,config)));body.append(h,grid);}
  }
  if(tipo==='CONTATO'){const p=document.createElement('p');p.className='configured-text';p.textContent=[config.telefone,config.email,config.conteudo?.enderecoContato,config.conteudo?.horarioContato].filter(Boolean).join('\n');body.append(p)}
  aplicarSEO(config,{titulo:document.title,descricao:(item?.descricao||config.conteudo?.seoDescricao||'').slice(0,160),imagem:item?.imagemUrl,tipo:item?.tipo||tipo,slug:item?(item.slug||item.id):undefined});

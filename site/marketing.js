@@ -55,6 +55,24 @@ export function montarPromocaoBanner(itens,config={}){
 export async function carregarMarketing(config={},paginasCarregadas){const results=await Promise.allSettled(['paginas','publicacoes'].map(async t=>{if(t==='paginas'&&paginasCarregadas)return paginasCarregadas;const r=await fetch(`/api/public/${t}`,{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)throw 0;return r.json()}));const paginas=results[0].status==='fulfilled'?results[0].value:[],publicacoes=results[1].status==='fulfilled'?results[1].value:[];
   montarPromocaoBanner(publicacoes.filter(p=>p.tipo==='PROMOCAO'),config);
   for(const [titulo,itens]of [['Promoções e novidades',publicacoes],['Conheça nossas marcas',paginas.filter(i=>i.tipo==='MARCA').slice(0,12)]]){if(!itens.length)continue;const section=document.createElement('section');section.className='section marketing-section';if(titulo==='Promoções e novidades')section.id='promocoes';const h=document.createElement('h2');h.textContent=titulo;const grid=document.createElement('div');grid.className='marketing-grid';itens.forEach(i=>grid.append(card(i,config)));section.append(h,grid);document.querySelector(titulo==='Promoções e novidades'?'#publicos':'#catalogo').before(section)}
-  const servicos=paginas.filter(i=>i.tipo==='SERVICO');if(servicos.length){const list=document.querySelector('.service-list');list.replaceChildren();list.classList.add('service-photos');for(const [index,i]of servicos.entries()){const article=document.createElement('article');article.dataset.serviceId=i.id;if(i.galeria?.length){article.append(galeriaPromocao(i))}else if(i.imagemUrl){const img=document.createElement('img');if(i.tipo==='SERVICO')ajustarImagemServico(img);aplicarAjusteImagem(img,i.ajusteImagem);img.src=i.imagemUrl;img.alt=i.titulo;img.loading='lazy';article.append(img)}const div=document.createElement('div');const h=document.createElement('h3');h.textContent=i.titulo;const p=document.createElement('p');p.textContent=i.descricao;const a=document.createElement('a');a.href=`./pagina.html?slug=${encodeURIComponent(i.slug)}`;a.textContent='Conheça o serviço →';a.className='text-link';div.append(h,p,a);article.append(div);list.append(article)}}
+  const servicos=paginas.filter(i=>i.tipo==='SERVICO'&&i.ativo!==false);
+  if(servicos.length){
+    const list=document.querySelector('.service-list');list.replaceChildren();list.classList.add('service-photos');
+    for(const i of servicos){
+      const article=document.createElement('article');article.dataset.serviceId=i.id;article.className='service-card';
+      const url=paginaItem(i,'SERVICO');
+      if(i.galeria?.length){article.append(galeriaPromocao(i));}
+      else if(i.imagemUrl){
+        const foto=document.createElement('a');foto.href=url;foto.className='service-card-photo';foto.setAttribute('aria-label','Conhecer '+i.titulo);
+        const img=document.createElement('img');ajustarImagemServico(img);aplicarAjusteImagem(img,i.ajusteImagem);img.src=i.imagemUrl;img.alt=i.titulo;img.loading='lazy';img.decoding='async';foto.append(img);article.append(foto);
+      }
+      const div=document.createElement('div');div.className='service-card-copy';
+      const h=document.createElement('h3'),titulo=document.createElement('a');titulo.href=url;titulo.textContent=i.titulo;h.append(titulo);
+      const p=document.createElement('p');p.textContent=i.descricao;p.className='service-card-description';
+      const actions=document.createElement('div');actions.className='service-card-actions';
+      const a=document.createElement('a');a.href=url;a.textContent='Conheça o serviço →';a.className='text-link';actions.append(a);
+      div.append(h,p,actions);article.append(div);list.append(article);
+    }
+  }
 }
 export {card};

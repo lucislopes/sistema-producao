@@ -317,3 +317,41 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 
 .interest-list.section{width:auto}
 .mobile-actions a{min-width:0;white-space:normal}
+
+
+/* Serviços: a foto e o título levam à mesma ficha; ações separadas da descrição. */
+.service-list.service-photos .service-card{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.service-card-photo{display:block;background:#f0f4ef;overflow:hidden}
+.service-list.service-photos .service-card-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.service-list.service-photos .service-card>.service-card-copy{display:flex;flex-direction:column;flex:1;padding:22px;min-width:0}
+.service-card h3 a{color:inherit;text-decoration:none}
+.service-card h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+.service-card-description{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+.service-card-actions{display:flex;align-items:flex-start;flex-direction:column;gap:12px;margin-top:auto;padding-top:18px}
+.service-list.service-photos article .service-card-actions .text-link{margin:0;padding:6px 0;min-height:44px;border:0}
+.service-list .service-card-actions .product-whatsapp{margin:0;max-width:100%;white-space:normal}
+.service-detail{display:grid;gap:32px;margin:28px 0 36px;align-items:start;min-width:0}
+.service-detail:has(.service-detail-photo),.service-detail:has(>.offer-gallery){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.service-detail-photo{display:block;overflow:hidden;border-radius:20px;background:#eef3ee}
+.service-detail .page-photo{display:block;width:100%;height:auto;max-height:580px;margin:0}
+.service-detail-copy{min-width:0;padding:12px 0}
+.service-detail .page-description{font-size:1.1rem;line-height:1.85;margin:0 0 24px}
+.service-detail-actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.service-detail-actions .text-link{display:inline-flex;align-items:center;min-height:44px}
+.service-project-guide{margin:32px 0;padding:24px;border:1px solid #cbd8ce;border-radius:20px;background:#f5f8f4}
+.service-project-guide>summary{font-weight:750;font-size:1.1rem;cursor:pointer;min-height:44px;line-height:1.5}
+.service-project-guide[open]>summary{margin-bottom:24px}
+.project-guide>h2,.project-guide>h3{max-width:22ch;line-height:1.2;margin:0 0 28px}
+.project-guide-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.project-guide-steps li{padding:24px;background:white;border:1px solid #d9e3d9;border-radius:18px;min-width:0}
+.project-guide-number{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:42px;height:42px;background:var(--primary);color:white;font-weight:750;margin-bottom:20px}
+.project-guide-steps h3,.project-guide-steps h4{font-family:inherit;font-size:1.1rem;margin:0 0 10px;line-height:1.4}
+.project-guide-steps p,.project-guide-logistics p{white-space:pre-line;overflow-wrap:anywhere;font-size:1rem;line-height:1.75;margin:0}
+.project-guide-logistics{border-left:3px solid var(--primary);padding:12px 20px;margin-top:24px}
+.project-guide-actions{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:28px}
+.project-guide-actions a{max-width:100%;white-space:normal}
+.project-guidance-link{display:inline-flex;align-items:center;min-height:44px;margin-top:14px}
+@media(max-width:800px){.service-detail:has(.service-detail-photo),.service-detail:has(>.offer-gallery){grid-template-columns:1fr}.service-detail{gap:16px}.project-guide-steps{grid-template-columns:1fr}.project-guide-steps li{display:flex;gap:18px;padding:20px}.project-guide-number{flex-shrink:0;margin:0}.service-project-guide{padding:20px}}
+@media(max-width:400px){.project-guide-steps li{flex-direction:column}.service-card-actions,.service-detail-actions,.project-guide-actions{align-items:stretch}.service-detail .page-description{font-size:1rem}}
+
+@media(max-width:1100px){.page-header>.social-links{display:flex;position:static;flex-direction:row;justify-content:center;order:3;gap:8px;width:100%;margin:0;padding:4px 0}.page-header>.social-links a{padding:0;border:0;min-width:40px;min-height:40px}}

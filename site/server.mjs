@@ -60,7 +60,7 @@ http.createServer(async (req, res) => {
     }
     const target = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
     const relative = path.relative(root, target);
-    if (relative.startsWith('..') || path.isAbsolute(relative) || !['index.html', 'styles.css', 'modernizacao.css', 'estudio.html', 'estudio.css', 'estudio.js', 'app.js', 'config.js', 'whatsapp.js', 'comercial.js', 'interesses.js', 'seo.js', 'cliente.js', 'ativar-acesso.html', 'ativar-acesso.js','admin.html','admin.js','admin.css','marketing.js','ofertas.js','imagensCatalogo.js','pagina.html','pagina.js','redes.js'].includes(relative) && !relative.startsWith(`assets${path.sep}`)) {
+    if (relative.startsWith('..') || path.isAbsolute(relative) || !['index.html', 'styles.css', 'modernizacao.css', 'estudio.html', 'estudio.css', 'estudio.js', 'app.js', 'config.js', 'whatsapp.js', 'comercial.js', 'projeto.js', 'interesses.js', 'seo.js', 'cliente.js', 'ativar-acesso.html', 'ativar-acesso.js','admin.html','admin.js','admin.css','marketing.js','ofertas.js','imagensCatalogo.js','pagina.html','pagina.js','redes.js'].includes(relative) && !relative.startsWith(`assets${path.sep}`)) {
       res.writeHead(404); res.end('Não encontrado'); return;
     }
     let content = await readFile(target);

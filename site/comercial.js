@@ -43,9 +43,28 @@ export function direcionarChamadas(config, raiz=document) {
 }
 
 export function mostrarPrivacidade(config){
+ if(document.querySelector('#privacidade-site'))return;
+ const destino=document.querySelector('footer')||document.querySelector('main')||document.body;
+ if(!destino)return;
  const details=document.createElement('details');details.className='privacy-note';
+ details.id='privacidade-site';
  const summary=document.createElement('summary');summary.textContent='Privacidade e uso do site';
  const p=document.createElement('p');p.className='configured-text';p.textContent=config.conteudo?.politicaPrivacidade||'As consultas comerciais são encaminhadas ao WhatsApp. A Área do Cliente utiliza os dados informados para autenticar o acesso e consultar os pedidos. Para informações sobre seus dados, fale com a equipe pelos canais oficiais.';
  const uso=document.createElement('p');uso.textContent=[config.conteudo?.listaInteresseAtiva?'A lista de interesse é opcional e fica salva neste navegador até a remoção dos itens.':'',config.conteudo?.medirInteresse?'Contamos cliques no WhatsApp por origem e item, sem cookies, dados de clientes ou identificadores persistentes. A contagem respeita Não Rastrear e Controle Global de Privacidade.':'','Ao abrir o WhatsApp, você passa a utilizar um serviço externo.'].filter(Boolean).join(' ');
- details.append(summary,p,uso);document.querySelector('footer')?.append(details);
+ details.append(summary,p,uso);destino.append(details);
+ // A política abre na própria página, sem limpar os campos ou enviar dados.
+ const dialog=document.createElement('dialog');dialog.className='privacy-dialog';dialog.setAttribute('aria-labelledby','privacy-dialog-title');
+ let voltarAoCampo;
+ dialog.addEventListener('close',()=>voltarAoCampo?.focus({preventScroll:true}));
+ const titulo=document.createElement('h2');titulo.id='privacy-dialog-title';titulo.tabIndex=-1;titulo.textContent=summary.textContent;
+ const texto=p.cloneNode(true),extra=uso.cloneNode(true),fechar=document.createElement('button');fechar.type='button';fechar.className='button privacy-dialog-close';fechar.textContent='Fechar ×';fechar.setAttribute('aria-label','Fechar privacidade e voltar ao formulário');fechar.addEventListener('click',()=>dialog.close());dialog.append(fechar,titulo,texto,extra);document.body.append(dialog);
+ for(const input of document.querySelectorAll('form input[name="documento"]')){
+   const form=input.closest('form'),id='privacidade-'+form.id;
+   if(document.getElementById(id))continue;
+   const nota=document.createElement('p');nota.className='field-privacy';nota.id=id;
+   const link=document.createElement('a');link.href='#privacidade-site';link.textContent='Privacidade e uso dos seus dados';
+   link.addEventListener('click',event=>{if(typeof dialog.showModal==='function'){event.preventDefault();voltarAoCampo=link;dialog.showModal();titulo.focus({preventScroll:true});dialog.scrollTop=0;}else{details.open=true;}});
+   nota.append(link);input.closest('label').after(nota);
+   input.setAttribute('aria-describedby',[input.getAttribute('aria-describedby'),id].filter(Boolean).join(' '));
+ }
 }
