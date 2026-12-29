@@ -1,6 +1,6 @@
 # Estado consolidado — Ferramad
 
-Consolidado após a publicação de `122126a50603`, a ativação das orientações, o teste de renovação, a manutenção do Ubuntu/Docker e a confirmação do usuário de cópia local do backup pós-manutenção com os oito hashes OK. A inspeção do assistente na VPS foi indireta, pelas saídas do usuário; a checagem adicional do site foi por GET público, sem autenticação ou alteração.
+Consolidado após a publicação de `122126a50603`, a ativação das orientações, a aceitação funcional, a manutenção do Ubuntu/Docker, a padronização e os testes TLS, a leitura das regras do firewall e os testes externos IPv6. O usuário confirmou a cópia local do backup posterior à padronização TLS com os oito hashes OK. A inspeção do assistente na VPS foi indireta, pelas saídas e captura do usuário; a checagem adicional do site foi por GET público, sem autenticação ou alteração.
 
 ## Publicado e conferido
 
@@ -30,9 +30,28 @@ A consulta pública posterior retornou `orientacoesAtivas=true`, `ordemIncluiOri
 - Configurações, permissões, parâmetros TLS e certificados preservados nas comparações do roteiro. Site, API, painel e sistema com HTTP 200 antes/depois.
 - Certificados antigos da Biomadeira preservados, mas sem simulação de renovação nessa rodada.
 - Backup completo anterior: `/root/backups/ferramad-seguranca-20261229T124056Z`, validado na VPS e copiado ao computador com hashes conferidos.
-- Backup completo mais recente, pós-manutenção: `/root/backups/ferramad-seguranca-20261229T140153Z`, validado na VPS e copiado ao computador; o usuário confirmou os oito hashes OK.
+- Backup pós-manutenção Ubuntu/Docker: `/root/backups/ferramad-seguranca-20261229T140153Z`, validado na VPS e copiado ao computador; o usuário confirmou os oito hashes OK.
+- Backup completo mais recente, posterior à padronização TLS: `/root/backups/ferramad-seguranca-20261229T141731Z`, validado na VPS e copiado ao computador; o usuário confirmou os oito hashes OK.
 - Backup TLS: `/root/backups/ferramad-tls-teste-QrnYNqI3`, validado e copiado com manifesto completo, conforme confirmação do usuário.
 - Teste de restauração isolada foi confirmado anteriormente. As cópias mais recentes foram conferidas por hashes; não foi confirmado um novo ensaio de restauração delas.
+
+## TLS — padronização e conferência concluídas
+
+O usuário aplicou a substituição exclusivamente da diretiva global de `/etc/nginx/nginx.conf` para `ssl_protocols TLSv1.2 TLSv1.3;`. O arquivo do Certbot `/etc/letsencrypt/options-ssl-nginx.conf` já declarava essas versões e foi preservado. O procedimento criou backup privado em `/root/backups/ferramad-nginx-tls-0DwITnEC`, validou os hashes e a sintaxe e recarregou o Nginx. Seis endereços do site, API e sistema responderam HTTP 200 após a aplicação. Não houve operação Docker, migração ou troca de certificados nesse procedimento.
+
+A tentativa de executar `ssl_protocols` diretamente no shell não alterou a configuração. O bloco de retorno posteriormente colado com o sufixo literal `COLOQUE_O_SUFIXO` parou antes da cópia e não desfez a alteração. A consulta posterior confirmou TLS 1.2 e 1.3 nos dois arquivos.
+
+Os testes de negociação após a recarga, via `127.0.0.1:443` com SNI e validação de certificado, passaram em `ferramad.com.br`, `www.ferramad.com.br`, `sistema.ferramad.com.br`, `ferramad.com` e `sistema.ferramad.com`: TLS 1.0/1.1 recusados pelo servidor, TLS 1.2/1.3 aceitos com certificado validado. Essa matriz foi testada localmente em IPv4; não foi repetida integralmente por conexão externa IPv6.
+
+## Firewall e IPv6 — regras e acesso conferidos
+
+A captura do firewall Hostinger associado à VPS mostrou quatro regras: aceitar TCP 22 de qualquer origem; aceitar TCP 80 de qualquer origem; aceitar TCP 443 de qualquer origem; descartar os demais acessos. Não foi observada liberação abrangente nem regra para as portas internas. O firewall gerenciado estava ativo na conferência anterior; a documentação oficial consultada informa filtragem IPv4 e IPv6. UFW permaneceu inativo, sem alteração nesta revisão.
+
+A VPS apresentou IPv6 global `2a02:4780:6e:7f7b::1`, rota padrão e listeners IPv6 nas portas 22/80/443. O teste do computador do usuário pelo IPv6 retornou sucesso nessas três portas e falha nas portas 3333/5173/8080/5432. O Docker continuou com os aplicativos vinculados somente a `127.0.0.1` e PostgreSQL sem porta publicada.
+
+Os cinco domínios testados responderam HTTP 200 em HTTPS externo forçado para o IPv6 da VPS, mantendo nome do domínio e validação de certificado habilitada. As consultas DNS não retornaram registros AAAA: o IPv6 funciona quando forçado, mas não é anunciado pelos domínios no DNS consultado. Nenhum registro DNS foi alterado.
+
+Essas evidências são coerentes com a política conferida e a ausência de exposição dos serviços internos. Como estes também não escutam publicamente nas portas testadas, as falhas de conexão não isolam o efeito do firewall Hostinger. Não foi aberta porta de diagnóstico nem executada auditoria completa de portas/protocolos. O SSH permanece acessível a qualquer origem; eventual restrição depende de acesso administrativo confiável e caminho de recuperação, sem alteração nesta rodada.
 
 ## Ubuntu e Docker — manutenção concluída
 
@@ -52,9 +71,11 @@ Publicação, ativação das orientações, manutenção do Ubuntu/Docker, renov
 
 ## Verificações ainda sem confirmação ou auditoria completa
 
-1. Conferir detalhadamente as quatro regras do firewall Hostinger e o conjunto de protocolos TLS permitidos. O firewall ativo, as portas locais e a negociação TLS 1.3 foram observados, mas isso não equivale à leitura integral dessas políticas.
-2. Avaliar os domínios/certificados antigos antes de qualquer remoção, preservando integrações e redirecionamentos necessários.
-3. Confirmar procedimentos de retenção e atendimento a solicitações de dados com a empresa. A política foi aprovada; a operação desses procedimentos não foi auditada.
+1. Avaliar os domínios/certificados antigos antes de qualquer remoção, preservando integrações e redirecionamentos necessários.
+2. Confirmar procedimentos de retenção e atendimento a solicitações de dados com a empresa. A política foi aprovada; a operação desses procedimentos não foi auditada.
+3. Manutenção futura: avaliar restrição de origem do SSH com acesso de recuperação; repetir periodicamente restauração isolada e verificações de atualizações, certificados e backups. Nenhuma dessas alterações foi aplicada ou considerada condição para reabrir a aceitação funcional.
+
+A leitura das quatro regras, a padronização TLS e a conferência externa IPv6 deixaram de ser pendências. Cadastrar AAAA é uma decisão posterior de publicação DNS, não uma correção necessária identificada nesta manutenção. Repetir a matriz completa de versões TLS externamente por IPv6 pode ampliar a cobertura dos testes; não foi confirmado nesta rodada.
 
 Não foi identificada uma nova falha operacional nas verificações realizadas. Os itens acima são limites de aceitação e auditoria, e não afirmações de defeito.
 
@@ -64,4 +85,4 @@ Melhorias editoriais futuras dependem de conteúdo aprovado: fotos de detalhes d
 
 A base da revisão passou 202 testes. A rodada de serviços passou 24 testes do site, oito cenários Chromium, quatro larguras reais, builds estático/Docker e ensaio Nginx da imagem construída. O commit publicado passou na validação automática do GitHub.
 
-`deploy/testar-renovacao-https.sh` foi criado localmente, transferido pelo usuário e executado com sucesso na VPS. O roteiro e este resumo seguem para versionamento na branch de preparação, sem alteração das imagens publicadas. Os arquivos de logo e o script de aplicação de logo que já estavam fora do Git foram preservados e não foram publicados por esta revisão. Os relatórios anteriores registram etapas históricas; este arquivo consolida as confirmações posteriores.
+`deploy/testar-renovacao-https.sh` foi criado localmente, transferido pelo usuário e executado com sucesso na VPS. O roteiro e a primeira consolidação foram enviados ao GitHub na branch de preparação no commit `73166da`, após autorização explícita para divulgar os registros operacionais. A atualização posterior deste resumo registra TLS, firewall, IPv6 e o backup mais recente; não altera as imagens publicadas. Os arquivos de logo e o script de aplicação de logo que já estavam fora do Git foram preservados e não foram publicados por esta revisão. Os relatórios anteriores registram etapas históricas; este arquivo consolida as confirmações posteriores.
