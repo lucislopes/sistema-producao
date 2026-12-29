@@ -260,8 +260,7 @@ const faixaBeneficios=document.querySelector('.value-strip');if(faixaBeneficios)
 const destaques=document.querySelector('.home-carousel');if(destaques)destaques.id='banners';
 const marcas=document.querySelector('.marketing-section:not(#promocoes)');if(marcas)marcas.id='marcas';
 // A ordem publicada pelo painel tem prioridade sobre o tema.
-const ordemAbertura=[];
-aplicarOrdemSecoes(document.querySelector('main'),[...ordemAbertura,...(liveSettings?.conteudo?.ordemSecoes||[])]);
+aplicarOrdemSecoes(document.querySelector('main'),liveSettings?.conteudo?.ordemSecoes||[]);
 // A visibilidade é controlada pelo painel; nenhum cadastro é ocultado à força.
 aplicarVisibilidadeSecoes(document.querySelector('main'),(liveSettings?.conteudo?.secoesDesativadas||[]),document.querySelectorAll('a[href]'));
 const acessosCliente=document.createElement('div');

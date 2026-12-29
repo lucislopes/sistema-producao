@@ -264,7 +264,7 @@ footer>.social-links{margin-left:var(--site-gutter);margin-right:var(--site-gutt
 
 /* Cabeçalho compacto e amarelo mais fechado, sem redesenhar as letras. */
 .header{gap:20px;padding-top:10px;padding-bottom:10px}
-.header nav{gap:16px;font-size:13px}
+.header nav{gap:16px;font-size:15px}
 .header .brand img,.footer-main .brand img{filter:url("./assets/logo-tone.svg#amarelo")}
 @media(min-width:1251px){.header:not(.page-header){flex-wrap:nowrap}.header:not(.page-header) #navigation{order:0;flex:1 1 auto;margin:0;row-gap:8px}}
 @media(max-width:800px){.header{gap:10px}.header nav{font-size:15px}}
@@ -294,15 +294,18 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 /* O menu principal não quebra em duas linhas: busca compacta e menu adaptado à largura. */
 .header-search{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:32px;flex-shrink:0}
 .header-search svg{flex-shrink:0}
-.header:not(.page-header) .header-cta{white-space:nowrap;padding:14px 16px;font-size:13px}
+.header:not(.page-header) .header-cta{white-space:nowrap;padding:14px 16px;font-size:14px}
 @media(min-width:1366px){
  .header:not(.page-header){flex-wrap:nowrap;gap:16px;padding-left:clamp(24px,3vw,56px);padding-right:clamp(24px,3vw,56px)}
  .header:not(.page-header) #navigation{flex:1 1 auto;order:0;flex-wrap:nowrap;gap:12px;margin:0}
  .header-search-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+@media(min-width:1366px) and (max-width:1499px){
+ .header:not(.page-header) .header-phone{display:none}
+}
 @media(max-width:1365px){
  .header:not(.page-header) .menu-toggle{display:block;min-width:44px;min-height:44px;background:transparent;color:var(--primary);font-size:24px}
- .header:not(.page-header) #navigation{display:none;position:absolute;top:100%;left:0;right:0;width:100%;margin:0;padding:16px var(--site-gutter);background:var(--paper);box-shadow:0 12px 22px #123d2115;order:5}
+ .header:not(.page-header) #navigation{display:none;position:absolute;top:100%;left:0;right:0;width:100%;margin:0;padding:16px var(--site-gutter);background:var(--paper);box-shadow:0 12px 22px #123d2115;order:5;font-size:16px}
  .header:not(.page-header) #navigation.open{display:flex;flex-direction:column;align-items:stretch;gap:0}
  .header:not(.page-header) #navigation a{padding:12px 0;border-top:1px solid var(--line);text-align:left;justify-content:flex-start}
 }

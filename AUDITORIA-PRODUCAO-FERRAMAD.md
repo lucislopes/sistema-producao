@@ -44,6 +44,8 @@ Conferência externa anterior à correção, sem credenciais ou tentativa de log
 
 ## Conferências ainda necessárias
 
+A comparação visual posterior confirmou uma diferença entre a ordem cadastrada e a efetivamente apresentada pelo JavaScript antigo. O usuário confirmou a sequência publicada como correta. A proposta de publicação agora inclui um alinhamento explícito e idempotente desse cadastro, com interrupção se a ordem tiver sido editada desde a captura. Não altera a visibilidade das seções e não foi aplicada na VPS. A prévia local já foi alinhada e comparada em Chromium.
+
 Antes de fechar os comandos operacionais, conferir: arquivos e includes reais do Nginx, regras de cabeçalhos e cache, certificados e renovação, portas e firewall, projeto e arquivos Compose, imagens em execução, volumes, permissões de uploads, migrações, cópias de segurança e alterações de código que possam existir apenas na VPS. Segredos e dados de clientes não devem ser incluídos no relatório.
 
 A inspeção interna disponível foi executada pelo usuário e analisada pelas saídas compartilhadas; não houve autenticação automática do assistente na VPS. Ainda é necessário conferir os detalhes das quatro regras da Hostinger, o contexto efetivo dos protocolos TLS e os parâmetros de renovação, além dos testes funcionais finais e dos checksums de migrações. Preservar as proteções novas durante a publicação, sem substituir configurações da VPS por exemplos de desenvolvimento.

@@ -7,7 +7,8 @@ Executar por etapas na VPS. Não colar as etapas de retorno junto com as de publ
 - Vitrine e atendimento por WhatsApp, mensagens por produto/serviço/promoção/origem, fichas de produtos, filtros, serviços, início e espaçamentos. Sem novos orçamentos ou pedidos no site público; histórico mantido.
 - Indicadores de cliques no painel, com conversão restrita ao histórico. A publicação preserva as opções existentes de medição e lista; não copia a ativação nem os cliques locais.
 - Uma tabela adicional, `InteresseWhatsappSite`, criada pela migração `20261228010000_interesse_whatsapp`. A aplicação recebe CRUD apenas nessa tabela nova; não ganha privilégios administrativos.
-- Ajuste de `siteUrl` para `https://ferramad.com.br/`. Neste procedimento, `--somente-url` preserva o texto de privacidade, inclusive quando vazio; o texto proposto fica para revisão separada.
+- Ajuste de `siteUrl` para `https://ferramad.com.br/` e alinhamento explícito da ordem cadastrada à sequência visual publicada, conforme solicitado pelo usuário. A produção antiga antepõe seções pelo código; a nova home respeita o painel. O alinhamento grava essa sequência no cadastro uma única vez e preserva as seções desativadas. Se a ordem atual já tiver sido editada para outra sequência, a conferência interrompe sem sobrescrever.
+- Neste procedimento, `--somente-url` preserva o texto de privacidade, inclusive quando vazio; `--alinhar-ordem-publicada` autoriza adicionalmente apenas a ordem da home. A fonte do menu fica em 15 px no computador e 16 px no menu recolhido, sem retomar a quebra de linha.
 - Novas imagens para backend, frontend e site. PostgreSQL, volumes, senhas, dados, integrações, conteúdo cadastrado, `sistemaUrl`, certificados, firewall e os seis overrides atuais preservados. CORS dos domínios já foi corrigido e o usuário confirmou os dois logins.
 - Ferramentas de publicação: conferência de checksums e migração com credencial administrativa temporária montada somente para leitura, backup privado e retorno das imagens mantendo os overrides de segurança.
 
@@ -126,10 +127,10 @@ novo run --rm --no-deps -T \
 novo run --rm --no-deps -T \
   -v "$PWD/deploy:/proposta:ro" \
   backend node scripts/prepararConfiguracaoSite.js \
-  /proposta/ferramad-proposta.json --somente-url
+  /proposta/ferramad-proposta.json --somente-url --alinhar-ordem-publicada
 ```
 
-Esperado: checksums antigos iguais, apenas a migração nova pendente (ou nenhuma, se já aplicada) e a conexão normal `ferramad_app` sem privilégios. A configuração deve apresentar somente a correção de `siteUrl`; nenhuma mudança de contatos, opções, `sistemaUrl` ou privacidade. Nunca executar `migrate resolve`, reset ou seed para contornar erro.
+Esperado: checksums antigos iguais, apenas a migração nova pendente (ou nenhuma, se já aplicada) e a conexão normal `ferramad_app` sem privilégios. A configuração deve apresentar somente a correção de `siteUrl` e da ordem cadastrada para manter a sequência visual atual: banners, serviços, catálogo, softwares, Cortecloud, consulta/Área do Cliente e demais seções publicadas. Nenhuma mudança de contatos, opções, seções desativadas, `sistemaUrl` ou privacidade. Nunca executar `migrate resolve`, reset ou seed para contornar erro.
 
 **Ponto de revisão antes de publicar:** enviar as duas saídas e conferir o plano. Até aqui houve somente atualização do código, backup, builds e leitura do banco/configuração; não houve troca de imagens ativas, migração ou mudança de configuração.
 
@@ -142,7 +143,7 @@ novo run --rm --no-deps -T \
 novo run --rm --no-deps -T \
   -v "$PWD/deploy:/proposta:ro" \
   backend node scripts/prepararConfiguracaoSite.js \
-  /proposta/ferramad-proposta.json --somente-url --aplicar &&
+  /proposta/ferramad-proposta.json --somente-url --alinhar-ordem-publicada --aplicar &&
 novo up -d --no-deps --no-build --pull never \
   --wait --wait-timeout 180 backend frontend site
 ```
