@@ -138,3 +138,12 @@ Validação atual: **202 testes aprovados** (163 backend com banco local, 17 pai
 ## Aprovação de conteúdo e chamada do cabeçalho
 
 O usuário aprovou o texto de privacidade em `deploy/privacidade-ferramad.txt`. O roteiro de publicação agora permite preencher somente a política vazia, preservando texto existente e demais configurações. Nenhuma gravação foi feita na VPS. O cabeçalho da home e das páginas internas usa **Iniciar Meu Projeto**, mantendo o destino WhatsApp, a mensagem de origem e os indicadores.
+
+
+## Publicação confirmada e correção de permissões do site
+
+O usuário publicou `f1f4052ff40c` e apresentou API/sitemap/robots OK, portas em loopback, PostgreSQL sem porta publicada, volumes originais e conexão `ferramad_app` sem privilégios administrativos. A navegação pública revelou HTTP 403 em `/` e `/index.html`, embora CSS respondesse 200. Portanto os primeiros checks não eram suficientes para validar os arquivos públicos.
+
+Foi reproduzido localmente o HTTP 403 com arquivos de origem 600 e diretórios 700. O Dockerfile agora normaliza somente os arquivos públicos da imagem para arquivos 644 e diretórios 755. O teste Nginx passou a aceitar `SITE_IMAGE` para conferir o conteúdo real da imagem, sem sobrepor os arquivos com bind mount, e a exigir HTTP 200 na home, index, CSS e JS. O ensaio com permissões restritas falhou com 403 na imagem anterior e passou com a correção, incluindo SSI, parâmetros, fallback e proxies. Isso valida a causa reproduzida; a confirmação na VPS depende da resposta após o ajuste.
+
+Recuperação e atualização apenas do serviço site em [deploy/CORRIGIR-403-SITE.md](deploy/CORRIGIR-403-SITE.md). Nenhuma alteração em banco, uploads, segredos, autenticação ou portas faz parte dessa correção. Não repetir migrações para corrigir arquivos estáticos.
