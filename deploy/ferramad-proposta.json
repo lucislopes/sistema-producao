@@ -12,7 +12,11 @@
   "variaveisAmbientePropostas": {
     "CORS_ORIGINS": {
       "operacao": "acrescentar sem remover as origens atuais",
-      "adicionar": ["https://ferramad.com.br"]
+      "adicionar": [
+        "https://ferramad.com.br",
+        "https://www.ferramad.com.br",
+        "https://sistema.ferramad.com.br"
+      ]
     },
     "demaisVariaveis": "preservar, incluindo JWT_SECRET, DATABASE_URL e integrações existentes"
   },
@@ -21,6 +25,9 @@
     "telefone, WhatsApp, identidade, horários, redes e conteúdo publicado",
     "variáveis de ambiente e JWT_SECRET existentes",
     "projeto Compose, credenciais e volumes existentes",
+    "conexao ferramad_app, senha administrativa nova e arquivos privados da VPS",
+    "overrides db-runtime, ports-security e CORS ja ativos na VPS",
+    "portas de aplicacao em loopback e PostgreSQL sem porta publicada",
     "usuários, clientes, pedidos, históricos e anexos existentes"
   ],
   "naoTransferirDoLocal": [

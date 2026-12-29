@@ -2,14 +2,20 @@
 
 Domínio oficial confirmado: **https://ferramad.com.br/**. Repositório: **https://github.com/lucislopes/sistema-producao**. Branch de preparação: **codex/preparacao-site-vps**. O envio de código para essa branch não publica a aplicação na VPS. O usuário executará a atualização no servidor após conferir esta proposta.
 
+**Estado da preparação:** as saídas da VPS fornecidas pelo usuário confirmaram as imagens, volumes e configurações efetivas. O usuário aplicou a manutenção de segurança, confirmou a conexão `ferramad_app` sem privilégios administrativos, a troca da senha de `postgres`, as portas restritas e o teste local de restauração. A revisão do site ainda não foi publicada. A [auditoria](AUDITORIA-PRODUCAO-FERRAMAD.md) distingue leitura externa, evidências fornecidas e conferências pendentes.
+
+**CORS resolvido antes da publicação:** depois do diagnóstico 204/500, o usuário aplicou o [roteiro de correção do login](deploy/CORRIGIR-LOGIN-DOMINIOS.md), compartilhou preflight 204 para as quatro origens e confirmou os dois logins `.com.br`. A revisão do site continua sem publicação. Manter o sexto override `docker-compose.cors.yml`.
+
+**Comandos operacionais atuais:** seguir o [roteiro de atualização da VPS](deploy/ATUALIZAR-VPS-FERRAMAD.md). Ele preserva os seis arquivos ativos, acrescenta um sétimo apenas para as imagens novas, separa construção/conferência da aplicação e oferece retorno somente das imagens. Não reutilizar exemplos operacionais antigos sem esses overrides.
+
 ## O que foi confirmado por leitura em produção
 
 - O domínio resolve para a VPS `187.77.58.213` e já atende HTTPS. Não contratar outro domínio, criar subdomínios ou trocar DNS/certificado nesta atualização.
 - Site, API e entradas `sistema.ferramad.com` e `sistema.ferramad.com.br` respondem. O `sistemaUrl` cadastrado é `https://sistema.ferramad.com/` e será preservado.
 - A configuração pública informa `siteUrl=https://ferramad.com/`. A proposta corrige somente esse campo para `https://ferramad.com.br/`, conforme o domínio confirmado pelo usuário.
-- A API aceita `Origin: https://ferramad.com` e `https://sistema.ferramad.com` (204), mas rejeita `https://ferramad.com.br` e `https://sistema.ferramad.com.br` (500). É necessário acrescentar a origem oficial à lista existente, sem remover entradas. Se o acesso operacional também utilizar o alias `.com.br`, acrescentar essa origem adicional após confirmar seu uso.
+- O usuário confirmou preflight 204 para `.com`, raiz `.com.br`, `www` e sistema `.com.br`, além dos dois logins. A correção acrescentou origens explícitas sem remover as anteriores ou usar curinga; preservá-la na publicação.
 - Há seis produtos, três categorias, nove páginas e cinco publicações ativas no conteúdo público de produção. A logo de produção difere da local. Esses dados e arquivos não serão substituídos por uma exportação local.
-- O sitemap de produção ainda retorna 404; a atualização inclui sua rota e o encaminhamento pelo Nginx do site. A inspeção interna de pastas, imagens, volumes e migrações será executada pelo usuário; não houve autenticação SSH nem alteração remota.
+- O sitemap de produção retornou 404 na conferência anterior; a atualização inclui sua rota e o encaminhamento pelo Nginx do site. A inspeção interna foi executada pelo usuário e analisada pelas saídas compartilhadas. Nenhuma publicação foi realizada pelo assistente.
 
 ## O que muda no código
 
@@ -27,13 +33,26 @@ A migração nova desta revisão, `20261228010000_interesse_whatsapp`, cria apen
 Proposta de configuração em [deploy/ferramad-proposta.json](deploy/ferramad-proposta.json):
 
 1. Corrigir `siteUrl` de `.com` para `.com.br`.
-2. Acrescentar `https://ferramad.com.br` a `CORS_ORIGINS`, mantendo todas as origens existentes. Não substituir a lista por um exemplo ou substituir o `.env` inteiro.
-3. Preencher o texto de privacidade proposto **somente se o campo atual estiver vazio**. O texto está em [deploy/privacidade-ferramad.txt](deploy/privacidade-ferramad.txt), para conferência da empresa antes de aplicar.
+2. Acrescentar `https://ferramad.com.br`, `https://www.ferramad.com.br` e `https://sistema.ferramad.com.br` a `CORS_ORIGINS`, mantendo todas as origens existentes. Não substituir a lista por um exemplo ou substituir o `.env` inteiro.
+3. Nesta publicação, usar `--somente-url` e preservar o texto de privacidade atual, inclusive vazio. O texto em [deploy/privacidade-ferramad.txt](deploy/privacidade-ferramad.txt) permanece para revisão separada; o modo completo antigo só preenche campo vazio e exige aprovação desse texto.
 4. Preservar `sistemaUrl`, contatos, identidade, horários, redes, conteúdo, opções da lista e da medição, `JWT_SECRET`, `DATABASE_URL`, configurações de integrações e demais variáveis existentes. As opções locais não serão copiadas automaticamente para produção.
 
 Não transferir banco local, cliques de teste, senhas, clientes, pedidos, preços ou disponibilidade. Os contadores de teste existentes no computador não são dados da VPS.
 
-## Primeiro comando: conferência sem alterar a aplicação
+## Contexto obrigatório após a manutenção de segurança
+
+Projeto: `sistema-producao`; diretório: `/opt/sistema-producao`.
+
+- Ambientes: `.env` e `.env.db-runtime`.
+- Compose, nesta ordem: `docker-compose.yml`, `docker-compose.site.yml`, `docker-compose.release.yml`, `docker-compose.db-runtime.yml`, `docker-compose.ports-security.yml` e `docker-compose.cors.yml`. A publicação acrescentará `docker-compose.ferramad-update.yml` no final; o retorno mantém os seis primeiros.
+- Segredo adicional: `.env.postgres-admin-password`, montado apenas no PostgreSQL. Não enviar arquivos privados para o Git ou para o computador de desenvolvimento como configuração ativa.
+- Volumes: `sistema-producao_postgres_data` e `sistema-producao_uploads_data`; rede: `sistema-producao_default`.
+- Backend usa `ferramad_app`; não substituir por uma conexão administrativa. Migrações futuras precisam de conexão administrativa temporária e separada.
+- Backend, frontend e site em `127.0.0.1:3333`, `127.0.0.1:5173` e `127.0.0.1:8080`; PostgreSQL sem publicação de porta.
+
+Não reutilizar os comandos antigos que carregavam somente o Compose base ou os três arquivos anteriores. Eles podem descartar as novas restrições e reintroduzir a conexão antiga.
+
+## Conferência do Git sem publicar
 
 Na pasta real da instalação atual na VPS, confira o estado do Git antes de obter a branch. Preserve quaisquer alterações locais; não usar checkout forçado, reset ou limpeza.
 
@@ -43,42 +62,30 @@ git remote -v
 git fetch origin codex/preparacao-site-vps
 ```
 
-Para executar a conferência sem trocar a branch nem alterar o código ativo:
-
-```bash
-git show origin/codex/preparacao-site-vps:deploy/conferir-vps.sh | bash
-```
-
-O script apresenta commit, branch, serviços, imagens, projeto Compose, diretório, volumes, variáveis públicas relevantes, contagens e migrações aplicadas. Não mostra senhas, tokens ou o `.env` completo. Execute dentro da instalação correta e traga essa saída para conferir os comandos finais de atualização.
+Depois do fetch, apresentar `git log --oneline HEAD..origin/codex/preparacao-site-vps` e `git diff --stat HEAD..origin/codex/preparacao-site-vps`. Isso não troca código nem reinicia serviços. O script de conferência original pertence ao contexto anterior e não deve ser usado como autorização para recriar serviços sem os overrides novos.
 
 ## Procedimento operacional depois da conferência
 
 Esta sequência exige revisão dos arquivos Compose e nomes reais encontrados acima. O `docker-compose.yml` do repositório contém valores de desenvolvimento; **não utilizá-lo para substituir a configuração efetiva da VPS**. Preservar o mesmo projeto Compose, `.env`, arquivos de override, rede e volumes atualmente montados.
 
-1. Registrar o commit e os IDs das imagens atuais. Criar backup privado do banco, uploads, `.env` e proxy usando a instalação existente; conferir o dump com `pg_restore --list`. Não publicar esses backups no GitHub.
+1. Registrar commit e IDs das imagens atuais. Atualizar o backup privado de banco, papéis, uploads, todos os arquivos Compose, os três arquivos privados e proxy/certificados. O usuário confirmou cópia local e teste de restauração bem-sucedido; se houver novas mudanças depois desse ponto, atualizar a cópia. Não publicar backups no GitHub.
 2. Com a árvore de trabalho conferida, atualizar o código pela branch revisada. Se a instalação tiver alterações locais no Compose/proxy, preservá-las e reconciliá-las antes do build. Nenhum comando de reset ou substituição automática está previsto.
-3. Construir apenas backend, frontend e site com o Compose de produção preservado. Para o frontend, manter a API em `/api`. Não recriar o PostgreSQL.
-4. Consultar `prisma migrate status` usando a nova imagem e revisar as pendências. Após backup, aplicar somente as migrações conferidas com `prisma migrate deploy`.
-5. Conferir `CORS_ORIGINS` efetivo no backend e acrescentar a origem oficial na fonte de configuração atual. Um valor candidato pode ser calculado sem gravação:
+3. Construir apenas backend, frontend e site com o contexto completo preservado e **novas etiquetas de imagem**, sem sobrescrever as etiquetas das imagens de retorno. Para o frontend, manter a API em `/api`. Não recriar o PostgreSQL.
+4. Consultar `prisma migrate status` com a imagem nova e uma conexão administrativa temporária. A conta normal do backend não deve executar DDL. Comparar também checksums antigos e revisar a única migração adicional encontrada pelos nomes: `20261228010000_interesse_whatsapp`. Após backup e aprovação da publicação, aplicar com `prisma migrate deploy`; a senha não deve aparecer em argumentos, saída ou histórico. Preservar a propriedade das tabelas e os privilégios padrão que permitem acesso a `ferramad_app`.
+5. Conferir o CORS efetivo após a correção do login. Manter o override de CORS em todos os comandos futuros. Verificar que a tabela nova permite as operações necessárias a `ferramad_app` sem conceder privilégios administrativos.
 
-```bash
-docker compose exec -T backend node -e 'const atuais=(process.env.CORS_ORIGINS||"").split(",").map(s=>s.trim()).filter(Boolean); console.log([...new Set([...atuais,"https://ferramad.com.br"])].join(","))'
-```
+6. Executar primeiro a simulação com `--somente-url`. Depois de comparar a saída com esta proposta, usar a mesma chamada com `--aplicar`, mantendo `--somente-url`. Ela só altera `siteUrl`; não preenche privacidade, não inicializa tabelas, não importa conteúdo e não ativa opções por conta própria.
 
-6. Executar primeiro a **simulação de configuração** abaixo. Depois de comparar a saída com esta proposta e aprovar o texto, usar a mesma chamada com `--aplicar`. Ela só altera `siteUrl` e preenche privacidade vazia; não inicializa tabelas, não importa conteúdo e não ativa opções por conta própria.
-
-```bash
-docker compose run --rm --no-deps -v "$PWD/deploy:/proposta:ro" backend node scripts/prepararConfiguracaoSite.js /proposta/ferramad-proposta.json
-```
+Usar o serviço backend com **todos** os arquivos e ambientes descritos acima, a imagem nova e `deploy` montado somente para leitura. A chamada interna é `node scripts/prepararConfiguracaoSite.js /proposta/ferramad-proposta.json`; sem `--aplicar`, apenas informa as mudanças. Não usar o serviço com sua imagem antiga, que ainda não contém esse script.
 
 7. Atualizar somente os serviços de aplicação, sem reiniciar/recriar o serviço PostgreSQL e sem mudar os volumes. O proxy HTTPS externo permanece; o Nginx do serviço site recebe SSI e rotas de sitemap/robots. Validar configurações antes de recarregar o proxy externo, se ele precisar de algum ajuste.
 8. Validar domínio, API com a origem `.com.br`, imagens, WhatsApp, login do sistema e do cliente, pedidos e contagens. Conferir `sitemap.xml`, `robots.txt`, canonical e compartilhamento. Medição e lista podem ser habilitadas pelo painel depois de decidir as opções de produção.
 
-Comandos `docker compose` acima pressupõem o mesmo contexto e os mesmos arquivos/projeto da instalação atual. A conferência inicial é necessária antes de usar os comandos operacionais.
+Esta seção descreve a sequência a revisar; não é uma autorização de publicação nem um comando para executar sem a comparação final das imagens, arquivos e variáveis. O usuário solicitou conferir as mudanças antes de publicar.
 
 ## Retorno
 
-Guardar as imagens anteriores para retornar apenas o código, preservando o banco e uploads. A tabela nova de contadores pode permanecer ao retornar uma versão anterior. Não restaurar um dump sobre pedidos recebidos depois do backup como retorno comum. Não usar `down -v`, `volume rm`, `migrate reset`, `db push`, `seed` ou restauração do banco local em produção.
+Guardar as imagens anteriores para retornar apenas o código, **mantendo todos os overrides, a conexão ferramad_app, as senhas fortes e as portas restritas**. A tabela nova de contadores pode permanecer ao retornar uma versão anterior. Não restaurar um dump sobre pedidos recebidos depois do backup como retorno comum. Não usar `down -v`, `volume rm`, `migrate reset`, `db push`, `seed` ou restauração do banco local em produção.
 
 ## Pendências locais resolvidas
 
@@ -101,3 +108,11 @@ O pacote local de código pode ser produzido com `node scripts/preparar-release-
 - Os arquivos preparados para o Git passaram por conferência de nomes e marcadores de chaves privadas/tokens. Os arquivos temporários do usuário foram preservados fora da atualização.
 
 Nenhum teste de preparação publicou a aplicação ou gravou dados na VPS.
+
+## Validação adicional após a manutenção de segurança
+
+- 161 testes do backend aprovados em PostgreSQL 16 descartável, com os dois grupos de testes de banco habilitados e nenhuma omissão. O banco local padrão estava indisponível; o ensaio final usou rede Docker interna, sem portas, com dados sintéticos e sem tocar em bancos existentes.
+- 22 testes do site e 13 do painel aprovados novamente: **196 testes no total**.
+- Ensaio do auxiliar de migração: 24 migrações aplicadas no baseline, checksums conferidos, simulação sem criar tabela, apenas a migração 25 aplicada, acesso limitado conferido e repetição idempotente.
+- Nova imagem Linux do backend construída localmente, com cliente Prisma gerado; validação de sintaxe dos roteiros Bash, Node e JSON.
+- O modo `--somente-url` foi testado preservando privacidade vazia ou preenchida e as demais opções do site.

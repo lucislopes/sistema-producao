@@ -7,6 +7,7 @@ import {prisma} from '../src/lib/prisma.js';
 import {planejarConfiguracaoSite} from '../src/utils/preparacaoSite.js';
 const arquivo=path.resolve(process.argv.find((arg,index)=>index>1&&!arg.startsWith('--'))||fileURLToPath(new URL('../../deploy/ferramad-proposta.json',import.meta.url)));
 const aplicar=process.argv.includes('--aplicar');
+const somenteUrl=process.argv.includes('--somente-url');
 try{
   const proposta=JSON.parse(await readFile(arquivo,'utf8'));
   if(proposta.versao!==1||proposta.configuracaoProposta?.siteUrl!==proposta.dominioOficial)throw new Error('Proposta inválida.');
@@ -16,8 +17,8 @@ try{
   const executar=async tx=>{
     if(aplicar)await tx.$queryRaw`SELECT id FROM "ConfiguracaoSite" WHERE id='principal' FOR UPDATE`;
     const atual=await tx.configuracaoSite.findUnique({where:{id:'principal'}});
-    const plano=planejarConfiguracaoSite(atual,proposta.dominioOficial,politica);
-    console.log(JSON.stringify({modo:aplicar?'APLICAÇÃO EXPLÍCITA':'CONFERÊNCIA SEM GRAVAÇÃO',alteracoes:plano.alteracoes,politicaExistentePreservada:plano.politicaExistentePreservada,sistemaUrlPreservado:atual.sistemaUrl||'',listaInteressePreservada:atual.conteudo.listaInteresseAtiva??null,indicadoresPreservados:atual.conteudo.medirInteresse??null,outrosCadastros:'sem alteração'},null,2));
+    const plano=planejarConfiguracaoSite(atual,proposta.dominioOficial,politica,{somenteUrl});
+    console.log(JSON.stringify({modo:aplicar?'APLICAÇÃO EXPLÍCITA':'CONFERÊNCIA SEM GRAVAÇÃO',alteracoes:plano.alteracoes,politicaExistentePreservada:plano.politicaExistentePreservada,privacidadeSemAlteracao:somenteUrl||plano.politicaExistentePreservada,sistemaUrlPreservado:atual.sistemaUrl||'',listaInteressePreservada:atual.conteudo.listaInteresseAtiva??null,indicadoresPreservados:atual.conteudo.medirInteresse??null,outrosCadastros:'sem alteração'},null,2));
     if(aplicar&&Object.keys(plano.data).length)await tx.configuracaoSite.update({where:{id:'principal'},data:plano.data});
   };
   if(aplicar)await prisma.$transaction(executar);else await executar(prisma);
