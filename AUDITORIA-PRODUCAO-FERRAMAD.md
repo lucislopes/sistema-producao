@@ -1,5 +1,7 @@
 # Conferência da produção antes da atualização
 
+> Registro histórico anterior à publicação. As confirmações posteriores, o teste de renovação e as pendências atuais estão em [ESTADO-ATUAL-FERRAMAD.md](ESTADO-ATUAL-FERRAMAD.md).
+
 Leitura externa realizada em 28/12/2026, às 21:03 UTC, no domínio oficial **https://ferramad.com.br/**. Nenhum login, envio de formulário, alteração de dados ou publicação foi executado. A conferência não substitui a leitura interna da VPS.
 
 ## Proteções observadas e que precisam ser preservadas

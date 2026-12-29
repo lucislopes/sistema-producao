@@ -1,5 +1,7 @@
 # Revisão antes da publicação — vitrine e gerenciamento
 
+> Registro da preparação. A publicação e os testes posteriores estão consolidados em [ESTADO-ATUAL-FERRAMAD.md](../ESTADO-ATUAL-FERRAMAD.md).
+
 Nada desta rodada foi aplicado na VPS. As configurações de segurança que o usuário já implantou permanecem no roteiro de publicação: conta `ferramad_app`, senha administrativa separada, CORS explícito, portas locais, PostgreSQL sem porta publicada e volumes existentes.
 
 ## Conferência das solicitações iniciais
